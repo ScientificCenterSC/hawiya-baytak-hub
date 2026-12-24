@@ -20,18 +20,35 @@ HB.QualityModule = {
   },
 
   init() {
-    const sheetInput = document.getElementById('qual-sheet-name');
+    const sheetSelect = document.getElementById('qual-sheet-name');
+    const customInput = document.getElementById('qual-sheet-custom');
     const monthInput = document.getElementById('qual-month');
 
-    // تحديث اسم الشهر تلقائياً عند اختيار تاب مثل "شهر11" أو "Sheet8"
-    sheetInput.addEventListener('change', () => {
-      const val = sheetInput.value.trim();
-      const m = val.match(/شهر\s*(\d+)/);
+    const syncMonthFromName = (name) => {
+      const m = String(name || '').match(/شهر\s*(\d+)/);
       if (m && this.MONTH_NAMES[Number(m[1])]) {
         monthInput.value = this.MONTH_NAMES[Number(m[1])];
-      } else if (val === 'Sheet8') {
+      } else if (name === 'Sheet8') {
         monthInput.value = 'يوليو';
+      } else if (name === 'install') {
+        const cur = new Date().getMonth() + 1;
+        monthInput.value = this.MONTH_NAMES[cur] || '';
       }
+    };
+
+    sheetSelect.addEventListener('change', () => {
+      const val = sheetSelect.value;
+      if (val === '__custom__') {
+        customInput.classList.remove('hidden');
+        customInput.focus();
+      } else {
+        customInput.classList.add('hidden');
+        syncMonthFromName(val);
+      }
+    });
+
+    customInput.addEventListener('input', () => {
+      syncMonthFromName(customInput.value.trim());
     });
 
     document.getElementById('btn-qual-load-tabs').addEventListener('click', () => this.loadTabs(true));
@@ -45,20 +62,40 @@ HB.QualityModule = {
     }
   },
 
+  getSelectedSheetName() {
+    const sel = document.getElementById('qual-sheet-name');
+    if (sel.value === '__custom__') {
+      return document.getElementById('qual-sheet-custom').value.trim();
+    }
+    return sel.value.trim();
+  },
+
   async loadTabs(showFeedback = true) {
     if (!HB.Bridge.isConfigured()) {
       if (showFeedback) {
-        HB.toast('لتحديث قائمة التابات تلقائياً اربط جسر Google Sheets من الإعدادات — وتقدر تكتب أي اسم تاب (مثل شهر11 أو شهر10 أو install) وتضغط «سحب التاب وإنشاء تقرير الجودة» مباشرة.', 'info', 5200);
+        HB.toast('القائمة جاهزة بكل التابات المعروفة. لجلب أي تاب جديد أوتوماتيك، اربطي رابط جسر Google Sheets من الإعدادات (أو اختاري "+ تاب جديد / اسم آخر...").', 'info', 5500);
       }
       return;
     }
     try {
       const sheets = await HB.Bridge.listSheets('install');
-      // استبعاد تابات باسورد / تباديل / نواقص من الاختيارات
       const excluded = new Set(['باسورد', 'password', 'تباديل', 'نواقص']);
       const usable = sheets.filter(s => !excluded.has(String(s.name).trim().toLowerCase()));
-      const dl = document.getElementById('qual-tabs-list');
-      dl.innerHTML = usable.map(s => `<option value="${HB.escapeHtml(s.name)}">${HB.escapeHtml(s.name)} (${s.rows} صف)</option>`).join('');
+      const sel = document.getElementById('qual-sheet-name');
+      const prev = sel.value;
+
+      const optionsHtml = usable.map(s => {
+        const label = `${s.name} (${s.rows} صف)`;
+        return `<option value="${HB.escapeHtml(s.name)}">${HB.escapeHtml(label)}</option>`;
+      }).join('') + '<option value="__custom__">+ تاب جديد / اسم آخر...</option>';
+
+      sel.innerHTML = optionsHtml;
+      if (usable.some(s => s.name === prev)) {
+        sel.value = prev;
+      } else if (usable.length) {
+        sel.value = usable[0].name;
+      }
+      sel.dispatchEvent(new Event('change'));
       if (showFeedback) HB.toast(`تم تحديث القائمة: ${usable.length} تاب من شيت install هوية بيتك ✅`, 'success');
     } catch (err) {
       if (showFeedback) HB.toast(err.message || 'تعذّر جلب قائمة التابات.', 'error');
@@ -86,7 +123,7 @@ HB.QualityModule = {
   },
 
   async runReport() {
-    const sheetName = document.getElementById('qual-sheet-name').value.trim();
+    const sheetName = this.getSelectedSheetName();
     const monthNameInput = document.getElementById('qual-month').value.trim();
     const startStr = document.getElementById('qual-start').value;
     const endStr = document.getElementById('qual-end').value;
@@ -131,10 +168,7 @@ HB.QualityModule = {
         const dateObj = HB.parseFlexibleDate(r[idxDate]);
 
         if (designRaw !== designFilter) continue;
-        if (!dateObj) {
-          // إذا لم يحدد المستخدم نطاق تاريخ، نتجاهل الصفوف التي لم تُركب بعد (بدون تاريخ)
-          continue;
-        }
+        if (!dateObj) continue;
         if (startDate && dateObj < startDate) continue;
         if (endDate && dateObj > endDate) continue;
 

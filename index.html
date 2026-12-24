@@ -492,21 +492,22 @@
 
             <div class="form-grid">
               <div class="field" style="grid-column: span 2;">
-                <label for="qual-sheet-name">اسم التاب من شيت <code>install هوية بيتك</code></label>
+                <label for="qual-sheet-name">اختاري اسم التاب من شيت <code>install هوية بيتك</code></label>
                 <div style="display:flex; gap:8px;">
-                  <input type="text" id="qual-sheet-name" list="qual-tabs-list" value="شهر11" placeholder="اختاري أو اكتبي اسم التاب (مثل: شهر11 أو install)">
-                  <datalist id="qual-tabs-list">
+                  <select id="qual-sheet-name">
+                    <option value="شهر11" selected>شهر11 (نوفمبر)</option>
                     <option value="install">install (النشط)</option>
-                    <option value="شهر11">شهر11</option>
-                    <option value="شهر10">شهر10</option>
-                    <option value="شهر9">شهر9</option>
-                    <option value="شهر8">شهر8</option>
-                    <option value="Sheet8">Sheet8 (شهر 7)</option>
-                    <option value="Sheet6">Sheet6 (الأرشيف)</option>
-                  </datalist>
+                    <option value="شهر10">شهر10 (أكتوبر)</option>
+                    <option value="شهر9">شهر9 (سبتمبر)</option>
+                    <option value="شهر8">شهر8 (أغسطس)</option>
+                    <option value="Sheet8">Sheet8 (شهر 7 - يوليو)</option>
+                    <option value="Sheet6">Sheet6 (الأرشيف: فبراير–يونيو)</option>
+                    <option value="__custom__">+ تاب جديد / اسم آخر...</option>
+                  </select>
                   <button type="button" class="btn btn-secondary btn-sm" id="btn-qual-load-tabs">تحديث القائمة</button>
                 </div>
-                <div class="field-hint">يقرأ التاب لايف مباشرة من Google Sheets عند الضغط على «إنشاء تقرير الجودة»</div>
+                <input type="text" id="qual-sheet-custom" class="hidden" style="margin-top:8px;" placeholder="اكتبي اسم التاب (مثال: شهر12)">
+                <div class="field-hint">تقدر تختار من القائمة مباشرة، واضغط «تحديث القائمة» لجلب أي تابات جديدة من Google Sheets عند ربط الجسر</div>
               </div>
               <div class="field">
                 <label for="qual-month">اسم الشهر في التقرير</label>
