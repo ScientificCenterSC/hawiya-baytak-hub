@@ -1,34 +1,68 @@
 /* ==========================================================================
-   الخطوة 4: تقرير الجودة (تقرير تركيب طلبات ما بعد الاعتماد)
+   الخطوة 4: تقرير الجودة (مربوط مباشرة بشيت تركيبات المناديب والأسعار install هوية بيتك)
    ========================================================================== */
 
 window.HB = window.HB || {};
 
 HB.QualityModule = {
   state: {
-    rows: [],
+    sheetName: '',
     finalRows: [],
     totalSigns: 0,
-    monthName: ''
+    monthName: '',
+    dateSpan: ''
+  },
+
+  MONTH_NAMES: {
+    1: 'يناير', 2: 'فبراير', 3: 'مارس', 4: 'أبريل',
+    5: 'مايو', 6: 'يونيو', 7: 'يوليو', 8: 'أغسطس',
+    9: 'سبتمبر', 10: 'أكتوبر', 11: 'نوفمبر', 12: 'ديسمبر'
   },
 
   init() {
-    HB.bindUploadBox('box-qual-file', 'qual-excel-file', 'lbl-qual-file', async (file) => {
-      if (!file) return;
-      try {
-        const wb = await HB.readSpreadsheetFile(file);
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const mat = HB.sheetToMatrix(ws);
-        this.state.rows = mat.slice(1);
-        HB.toast(`تم تحميل ${this.state.rows.length} صف لتقرير الجودة.`, 'success');
-      } catch (err) {
-        HB.toast('تعذّر قراءة الملف.', 'error');
+    const sheetInput = document.getElementById('qual-sheet-name');
+    const monthInput = document.getElementById('qual-month');
+
+    // تحديث اسم الشهر تلقائياً عند اختيار تاب مثل "شهر11" أو "Sheet8"
+    sheetInput.addEventListener('change', () => {
+      const val = sheetInput.value.trim();
+      const m = val.match(/شهر\s*(\d+)/);
+      if (m && this.MONTH_NAMES[Number(m[1])]) {
+        monthInput.value = this.MONTH_NAMES[Number(m[1])];
+      } else if (val === 'Sheet8') {
+        monthInput.value = 'يوليو';
       }
     });
 
+    document.getElementById('btn-qual-load-tabs').addEventListener('click', () => this.loadTabs(true));
     document.getElementById('btn-qual-run').addEventListener('click', () => this.runReport());
     document.getElementById('btn-qual-excel').addEventListener('click', () => this.downloadExcel());
     document.getElementById('btn-qual-pdf').addEventListener('click', () => this.printPdf());
+
+    // لو الجسر متصل، حمّل قائمة التابات تلقائياً في الخلفية
+    if (HB.Bridge.isConfigured()) {
+      this.loadTabs(false);
+    }
+  },
+
+  async loadTabs(showFeedback = true) {
+    if (!HB.Bridge.isConfigured()) {
+      if (showFeedback) {
+        HB.toast('لتحديث قائمة التابات تلقائياً اربط جسر Google Sheets من الإعدادات — وتقدر تكتب أي اسم تاب (مثل شهر11 أو شهر10 أو install) وتضغط «سحب التاب وإنشاء تقرير الجودة» مباشرة.', 'info', 5200);
+      }
+      return;
+    }
+    try {
+      const sheets = await HB.Bridge.listSheets('install');
+      // استبعاد تابات باسورد / تباديل / نواقص من الاختيارات
+      const excluded = new Set(['باسورد', 'password', 'تباديل', 'نواقص']);
+      const usable = sheets.filter(s => !excluded.has(String(s.name).trim().toLowerCase()));
+      const dl = document.getElementById('qual-tabs-list');
+      dl.innerHTML = usable.map(s => `<option value="${HB.escapeHtml(s.name)}">${HB.escapeHtml(s.name)} (${s.rows} صف)</option>`).join('');
+      if (showFeedback) HB.toast(`تم تحديث القائمة: ${usable.length} تاب من شيت install هوية بيتك ✅`, 'success');
+    } catch (err) {
+      if (showFeedback) HB.toast(err.message || 'تعذّر جلب قائمة التابات.', 'error');
+    }
   },
 
   cleanAddress(address) {
@@ -42,38 +76,68 @@ HB.QualityModule = {
     return s.trim();
   },
 
-  runReport() {
-    const monthName = document.getElementById('qual-month').value.trim();
+  findIdx(headers, names, fallbackIdx) {
+    const low = headers.map(h => String(h || '').trim().toLowerCase());
+    for (const n of names) {
+      const idx = low.indexOf(n.toLowerCase());
+      if (idx !== -1) return idx;
+    }
+    return fallbackIdx;
+  },
+
+  async runReport() {
+    const sheetName = document.getElementById('qual-sheet-name').value.trim();
+    const monthNameInput = document.getElementById('qual-month').value.trim();
     const startStr = document.getElementById('qual-start').value;
     const endStr = document.getElementById('qual-end').value;
     const designFilter = document.getElementById('qual-design').value.trim() || '1';
 
-    if (!monthName || !startStr || !endStr) {
-      HB.toast('أدخلي اسم الشهر وتاريخ البداية والنهاية.', 'warning');
+    if (!sheetName) {
+      HB.toast('اختاري أو اكتبي اسم التاب من شيت install هوية بيتك أولاً.', 'warning');
       return;
     }
 
-    let matrixRows = this.state.rows;
-    if (!matrixRows.length && HB.AccountsModule.state.rawRows.length) {
-      const hdrs = HB.AccountsModule.state.headers;
-      matrixRows = HB.AccountsModule.state.rawRows.map(r => hdrs.map(h => r[h]));
-    }
-    if (!matrixRows.length) {
-      HB.toast('ارفعي ملف إكسيل أو حمّلي البيانات من صفحة الحسابات أولاً.', 'warning');
-      return;
-    }
+    const monthName = monthNameInput || sheetName;
+    HB.setLoading('qual-loading', 'qual-loading-text', true, `جاري سحب تاب "${sheetName}" من شيت install هوية بيتك...`);
 
-    const startDate = new Date(`${startStr}T00:00:00`);
-    const endDate = new Date(`${endStr}T23:59:59`);
+    try {
+      const data = await HB.Bridge.readSheet('install', sheetName);
+      const headers = data.headers || [];
+      const rows = data.rows || [];
 
-    const filtered = [];
-    for (const r of matrixRows) {
-      const addr = r[2]; // C
-      const designRaw = String(r[3] != null ? r[3] : '').replace(/\.0+$/, '').trim(); // D
-      const countVal = Number(r[4]) || 0; // E
-      const dateObj = HB.parseFlexibleDate(r[10]); // K
-      if (!dateObj) continue;
-      if (dateObj >= startDate && dateObj <= endDate && designRaw === designFilter) {
+      if (!rows.length) {
+        throw new Error(`التاب "${sheetName}" لا يحتوي على صفوف بيانات.`);
+      }
+
+      // الأعمدة القياسية: C(2) العنوان، D(3) الشكل، E(4) العدد، K(10) تاريخ التركيب
+      const idxAddr = this.findIdx(headers, ['address'], 2);
+      const idxDesign = this.findIdx(headers, ['design'], 3);
+      const idxCount = this.findIdx(headers, ['amount', 'count'], 4);
+      const idxDate = this.findIdx(headers, ['data_of_install'], 10);
+
+      const startDate = startStr ? new Date(`${startStr}T00:00:00`) : null;
+      const endDate = endStr ? new Date(`${endStr}T23:59:59`) : null;
+
+      const filtered = [];
+      let totalInSheet = 0;
+
+      for (const r of rows) {
+        if (!r || r.every(v => v === '' || v == null)) continue;
+        totalInSheet++;
+
+        const addr = r[idxAddr];
+        const designRaw = String(r[idxDesign] != null ? r[idxDesign] : '').replace(/\.0+$/, '').trim();
+        const countVal = Number(r[idxCount]) || 0;
+        const dateObj = HB.parseFlexibleDate(r[idxDate]);
+
+        if (designRaw !== designFilter) continue;
+        if (!dateObj) {
+          // إذا لم يحدد المستخدم نطاق تاريخ، نتجاهل الصفوف التي لم تُركب بعد (بدون تاريخ)
+          continue;
+        }
+        if (startDate && dateObj < startDate) continue;
+        if (endDate && dateObj > endDate) continue;
+
         filtered.push({
           address: this.cleanAddress(addr),
           dateObj,
@@ -81,32 +145,49 @@ HB.QualityModule = {
           count: countVal
         });
       }
+
+      filtered.sort((a, b) => a.dateObj - b.dateObj);
+      const totalSigns = filtered.reduce((s, r) => s + r.count, 0);
+      const spanText = filtered.length
+        ? `${filtered[0].dateStr} ← ${filtered[filtered.length - 1].dateStr}`
+        : '—';
+
+      this.state.sheetName = sheetName;
+      this.state.finalRows = filtered;
+      this.state.totalSigns = totalSigns;
+      this.state.monthName = monthName;
+      this.state.dateSpan = spanText;
+
+      document.getElementById('qual-meta').innerHTML =
+        `<div class="alert alert-success" style="margin-bottom:0;">المصدر الحي: تاب <strong><code>${HB.escapeHtml(sheetName)}</code></strong> من شيت <code>install هوية بيتك</code> (${totalInSheet} صف) · الفترة الفعلية: <strong>${HB.escapeHtml(spanText)}</strong></div>`;
+
+      HB.renderKpis('qual-kpis', [
+        { label: 'عدد السجلات المطابقة', value: filtered.length },
+        { label: 'إجمالي اللوحات', value: totalSigns, variant: 'gold' },
+        { label: 'الشكل المعتمد', value: designFilter },
+        { label: 'التاب المصدر', value: sheetName, variant: 'success' }
+      ]);
+
+      HB.renderTable(document.getElementById('qual-preview-table'), [
+        { label: 'العنوان الوطني المختصر', key: 'address' },
+        { label: 'تاريخ تركيب الطلب', key: 'dateStr' }
+      ], filtered);
+
+      document.getElementById('qual-results').classList.remove('hidden');
+      document.getElementById('btn-qual-excel').disabled = !filtered.length;
+      document.getElementById('btn-qual-pdf').disabled = !filtered.length;
+
+      if (!filtered.length) {
+        HB.toast(`تم سحب "${sheetName}" لكن لم يُعثر على بيانات مطابقة للشكل ${designFilter} والنطاق المحدد.`, 'warning', 4500);
+      } else {
+        HB.toast(`تم سحب "${sheetName}" وتجهيز تقرير ${monthName} (${totalSigns} لوحة) ✅`, 'success');
+      }
+    } catch (err) {
+      console.error(err);
+      HB.toast(err.message || 'تعذّر سحب التاب من شيت install هوية بيتك.', 'error', 5500);
+    } finally {
+      HB.setLoading('qual-loading', 'qual-loading-text', false);
     }
-
-    filtered.sort((a, b) => a.dateObj - b.dateObj);
-    const totalSigns = filtered.reduce((s, r) => s + r.count, 0);
-
-    this.state.finalRows = filtered;
-    this.state.totalSigns = totalSigns;
-    this.state.monthName = monthName;
-
-    HB.renderKpis('qual-kpis', [
-      { label: 'عدد السجلات المطابقة', value: filtered.length },
-      { label: 'إجمالي اللوحات', value: totalSigns, variant: 'gold' },
-      { label: 'الشكل المعتمد', value: designFilter }
-    ]);
-
-    HB.renderTable(document.getElementById('qual-preview-table'), [
-      { label: 'العنوان الوطني المختصر', key: 'address' },
-      { label: 'تاريخ تركيب الطلب', key: 'dateStr' }
-    ], filtered);
-
-    document.getElementById('qual-results').classList.remove('hidden');
-    document.getElementById('btn-qual-excel').disabled = !filtered.length;
-    document.getElementById('btn-qual-pdf').disabled = !filtered.length;
-
-    if (!filtered.length) HB.toast('لم يُعثر على بيانات مطابقة لهذا النطاق والشكل.', 'warning');
-    else HB.toast(`تم تجهيز تقرير شهر ${monthName} (${totalSigns} لوحة) ✅`, 'success');
   },
 
   async downloadExcel() {

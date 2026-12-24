@@ -125,7 +125,7 @@
             <article class="step-card" data-goto="quality">
               <span class="step-num">4</span>
               <h3>تقرير الجودة</h3>
-              <p>إصدار تقرير تركيب طلبات ما بعد الاعتماد حسب نطاق التاريخ والشكل (<code>1</code> افتراضياً) مع تنظيف العنوان الوطني وتصدير Excel وPDF رسمي باسم مؤسسة هوية بيتك.</p>
+              <p>مربوط مباشرة بشيت <code>install هوية بيتك</code> — اختاري اسم التاب بدون رفع ملفات لإصدار تقرير طلبات ما بعد الاعتماد (Excel وPDF رسمي باسم مؤسسة هوية بيتك).</p>
               <span class="step-meta">افتح الأداة ←</span>
             </article>
 
@@ -485,30 +485,32 @@
             <div class="card-header">
               <div>
                 <h3 class="card-title">الخطوة 4 — تقرير تركيب طلبات ما بعد الاعتماد (تقرير الجودة)</h3>
-                <p class="card-subtitle">نفس منطق <code>quality_report_colab.py</code>: فلترة بالتاريخ والشكل (<code>1</code> افتراضياً) وتنظيف العنوان الوطني المختصر</p>
+                <p class="card-subtitle">مربوط مباشرة بشيت <code>install هوية بيتك</code> (الأسعار والتركيبات) — اختاري اسم التاب وسيتم السحب والحساب تلقائياً بدون رفع ملفات</p>
               </div>
-            </div>
-
-            <div class="upload-grid">
-              <div class="upload-box" id="box-qual-file">
-                <input type="file" id="qual-excel-file" accept=".xlsx,.xls,.csv">
-                <strong>رفع ملف الإكسيل (أو استخدام البيانات المحمّلة في الحسابات)</strong>
-                <span id="lbl-qual-file">الأعمدة المستخدمة: C (العنوان)، D (الشكل)، E (العدد)، K (التاريخ)</span>
-              </div>
+              <a href="https://docs.google.com/spreadsheets/d/1JlEVifmJnsiDvieYlsfgJKO9nDJRq5CXjhBgRXFZRBM/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">فتح شيت الحسابات ↗</a>
             </div>
 
             <div class="form-grid">
-              <div class="field">
-                <label for="qual-month">اسم الشهر</label>
-                <input type="text" id="qual-month" placeholder="مثال: ديسمبر">
+              <div class="field" style="grid-column: span 2;">
+                <label for="qual-sheet-name">اسم التاب من شيت <code>install هوية بيتك</code></label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="qual-sheet-name" list="qual-tabs-list" value="شهر11" placeholder="اختاري أو اكتبي اسم التاب (مثل: شهر11 أو install)">
+                  <datalist id="qual-tabs-list">
+                    <option value="install">install (النشط)</option>
+                    <option value="شهر11">شهر11</option>
+                    <option value="شهر10">شهر10</option>
+                    <option value="شهر9">شهر9</option>
+                    <option value="شهر8">شهر8</option>
+                    <option value="Sheet8">Sheet8 (شهر 7)</option>
+                    <option value="Sheet6">Sheet6 (الأرشيف)</option>
+                  </datalist>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-qual-load-tabs">تحديث القائمة</button>
+                </div>
+                <div class="field-hint">يقرأ التاب لايف مباشرة من Google Sheets عند الضغط على «إنشاء تقرير الجودة»</div>
               </div>
               <div class="field">
-                <label for="qual-start">من تاريخ</label>
-                <input type="date" id="qual-start">
-              </div>
-              <div class="field">
-                <label for="qual-end">إلى تاريخ</label>
-                <input type="date" id="qual-end">
+                <label for="qual-month">اسم الشهر في التقرير</label>
+                <input type="text" id="qual-month" value="نوفمبر" placeholder="مثال: نوفمبر أو ديسمبر">
               </div>
               <div class="field">
                 <label for="qual-design">رقم الشكل المطلوب</label>
@@ -516,8 +518,23 @@
               </div>
             </div>
 
+            <div class="form-grid">
+              <div class="field">
+                <label for="qual-start">من تاريخ (اختياري)</label>
+                <input type="date" id="qual-start">
+                <div class="field-hint">اتركيه فارغاً لأخذ كامل التاب</div>
+              </div>
+              <div class="field">
+                <label for="qual-end">إلى تاريخ (اختياري)</label>
+                <input type="date" id="qual-end">
+                <div class="field-hint">اتركيه فارغاً لأخذ كامل التاب</div>
+              </div>
+            </div>
+
+            <div id="qual-loading" class="loading-bar"><span class="spinner"></span><span id="qual-loading-text">جاري سحب التاب وحساب التقرير...</span></div>
+
             <div class="btn-row">
-              <button type="button" class="btn btn-primary" id="btn-qual-run">إنشاء تقرير الجودة</button>
+              <button type="button" class="btn btn-primary" id="btn-qual-run">سحب التاب وإنشاء تقرير الجودة</button>
               <button type="button" class="btn btn-gold" id="btn-qual-excel" disabled>تحميل Excel</button>
               <button type="button" class="btn btn-secondary" id="btn-qual-pdf" disabled>طباعة / حفظ PDF رسمي</button>
             </div>
@@ -525,6 +542,7 @@
 
           <div id="qual-results" class="hidden">
             <div class="card">
+              <div id="qual-meta" style="margin-bottom:12px;"></div>
               <div id="qual-kpis" class="kpi-grid"></div>
               <div class="table-wrap">
                 <table class="data-table" id="qual-preview-table">
