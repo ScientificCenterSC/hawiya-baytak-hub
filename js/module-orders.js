@@ -670,6 +670,7 @@ HB.OrdersModule = {
         noteFlags: this.state.processedRows.map(r => Boolean(r.__hasNote))
       });
       HB.toast(`تم تسجيل ${res.writtenRows} صف في تاب "${res.sheetName}" بنفس التنسيق ✅`, 'success', 5000);
+      HB.syncAllLiveTabs(false);
     } catch (err) {
       HB.toast(err.message || 'فشل الإرسال لشيت المصنع.', 'error', 5000);
     } finally {

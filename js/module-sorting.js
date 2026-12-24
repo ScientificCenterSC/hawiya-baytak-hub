@@ -54,16 +54,21 @@ HB.SortingModule = {
   },
 
   async loadFactoryTabs(showFeedback = true) {
-    if (!HB.Bridge.isConfigured()) {
-      if (showFeedback) HB.toast('القائمة جاهزة بالتابات المعروفة. لجلب أي تاب جديد أوتوماتيك اربطي جسر Google Sheets من الإعدادات (أو اختاري "+ تاب جديد / اسم آخر...").', 'info', 5200);
-      return;
-    }
     try {
       const sheets = await HB.Bridge.listSheets('factory');
-      const count = HB.populateTabSelect('sort-sheet-name', sheets);
-      if (showFeedback) HB.toast(`تم تحديث القائمة: ${count} تاب من شيت المصنع ✅`, 'success');
+      const ordered = [...sheets].sort((a, b) => {
+        if (a.name === 'all') return 1;
+        if (b.name === 'all') return -1;
+        const na = Number(a.name), nb = Number(b.name);
+        if (!Number.isNaN(na) && !Number.isNaN(nb)) return nb - na;
+        return 0;
+      });
+      const count = HB.populateTabSelect('sort-sheet-name', ordered);
+      HB._lastSyncTime = new Date().toTimeString().slice(0, 8);
+      HB.updateBridgeStatusUI();
+      if (showFeedback) HB.toast(`تم تحديث القائمة لايف: ${count} تاب من شيت المصنع ✅`, 'success');
     } catch (err) {
-      if (showFeedback) HB.toast(err.message, 'error');
+      if (showFeedback) HB.toast(err.message || 'تعذّر تحديث قائمة التابات.', 'error');
     }
   },
 

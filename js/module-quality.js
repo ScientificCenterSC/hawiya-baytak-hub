@@ -71,32 +71,13 @@ HB.QualityModule = {
   },
 
   async loadTabs(showFeedback = true) {
-    if (!HB.Bridge.isConfigured()) {
-      if (showFeedback) {
-        HB.toast('القائمة جاهزة بكل التابات المعروفة. لجلب أي تاب جديد أوتوماتيك، اربطي رابط جسر Google Sheets من الإعدادات (أو اختاري "+ تاب جديد / اسم آخر...").', 'info', 5500);
-      }
-      return;
-    }
     try {
       const sheets = await HB.Bridge.listSheets('install');
       const excluded = new Set(['باسورد', 'password', 'تباديل', 'نواقص']);
-      const usable = sheets.filter(s => !excluded.has(String(s.name).trim().toLowerCase()));
-      const sel = document.getElementById('qual-sheet-name');
-      const prev = sel.value;
-
-      const optionsHtml = usable.map(s => {
-        const label = `${s.name} (${s.rows} صف)`;
-        return `<option value="${HB.escapeHtml(s.name)}">${HB.escapeHtml(label)}</option>`;
-      }).join('') + '<option value="__custom__">+ تاب جديد / اسم آخر...</option>';
-
-      sel.innerHTML = optionsHtml;
-      if (usable.some(s => s.name === prev)) {
-        sel.value = prev;
-      } else if (usable.length) {
-        sel.value = usable[0].name;
-      }
-      sel.dispatchEvent(new Event('change'));
-      if (showFeedback) HB.toast(`تم تحديث القائمة: ${usable.length} تاب من شيت install هوية بيتك ✅`, 'success');
+      const count = HB.populateTabSelect('qual-sheet-name', sheets, excluded);
+      HB._lastSyncTime = new Date().toTimeString().slice(0, 8);
+      HB.updateBridgeStatusUI();
+      if (showFeedback) HB.toast(`تم تحديث القائمة لايف: ${count} تاب من شيت install هوية بيتك ✅`, 'success');
     } catch (err) {
       if (showFeedback) HB.toast(err.message || 'تعذّر جلب قائمة التابات.', 'error');
     }

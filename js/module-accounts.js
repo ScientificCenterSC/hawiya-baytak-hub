@@ -100,18 +100,16 @@ HB.AccountsModule = {
   },
 
   async loadInstallTabs(showFeedback = true) {
-    if (!HB.Bridge.isConfigured()) {
-      if (showFeedback) HB.toast('القائمة جاهزة بالتابات المعروفة. لجلب أي تاب جديد أوتوماتيك اربطي جسر Google Sheets من الإعدادات (أو اختاري "+ تاب جديد / اسم آخر...").', 'info', 5200);
-      return;
-    }
     try {
       const sheets = await HB.Bridge.listSheets('install');
       const exclude = new Set(['باسورد', 'password', 'تباديل', 'نواقص']);
       const count = HB.populateTabSelect('acc-sheet-name', sheets, exclude);
       HB.populateTabSelect('qual-sheet-name', sheets, exclude);
-      if (showFeedback) HB.toast(`تم تحديث القائمة: ${count} تاب من شيت install هوية بيتك ✅`, 'success');
+      HB._lastSyncTime = new Date().toTimeString().slice(0, 8);
+      HB.updateBridgeStatusUI();
+      if (showFeedback) HB.toast(`تم تحديث القائمة لايف: ${count} تاب من شيت install هوية بيتك ✅`, 'success');
     } catch (err) {
-      if (showFeedback) HB.toast(err.message, 'error');
+      if (showFeedback) HB.toast(err.message || 'تعذّر تحديث قائمة التابات.', 'error');
     }
   },
 
@@ -149,12 +147,11 @@ HB.AccountsModule = {
   },
 
   async ensureLightSet() {
+    // إذا رفع المستخدم ملف مصنع محلياً نستخدمه، وإلا نقرأ لايف دائماً لضمان أحدث بيانات الإضاءة
     if (this.state.factoryLightSet) return this.state.factoryLightSet;
     const includeDaily = document.getElementById('acc-include-daily-light').checked;
     try {
-      const set = await HB.Bridge.readLightOrders(includeDaily);
-      this.state.factoryLightSet = set;
-      return set;
+      return await HB.Bridge.readLightOrders(includeDaily);
     } catch (err) {
       HB.toast('تعذّر قراءة حقل الإضاءة من شيت المصنع الحي — سيتم استخدام عمود P الحالي إن وُجد.', 'warning', 4500);
       return new Set();
@@ -649,6 +646,7 @@ HB.AccountsModule = {
         calcResults: Object.keys(calcResults).length ? calcResults : null
       });
       HB.toast(`تم إقفال الشهر! نُقل ${res.movedRows} صف إلى "${res.monthSheetName}" وبقي ${res.remainingInSource} صف في الأساسي ✅`, 'success', 6000);
+      HB.syncAllLiveTabs(false);
     } catch (err) {
       HB.toast(err.message || 'فشل إقفال الشهر.', 'error', 5000);
     } finally {

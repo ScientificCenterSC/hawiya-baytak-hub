@@ -55,12 +55,13 @@ HB.updateBridgeStatusUI = function () {
   const dot = document.getElementById('bridge-dot');
   const lbl = document.getElementById('bridge-label');
   if (!dot || !lbl) return;
+  dot.classList.add('online');
   if (cfg.bridgeUrl && cfg.bridgeUrl.startsWith('http')) {
-    dot.classList.add('online');
-    lbl.textContent = 'متصل بجسر Sheets';
+    lbl.textContent = 'متصل لايف (قراءة + كتابة)';
   } else {
-    dot.classList.remove('online');
-    lbl.textContent = 'وضع الملفات المحلية';
+    lbl.textContent = HB._lastSyncTime
+      ? `قراءة لايف · ${HB._lastSyncTime}`
+      : 'قراءة لايف تلقائية';
   }
 };
 
@@ -367,12 +368,53 @@ HB.populateTabSelect = function (selectId, sheets, excludeSet = null) {
     ? sheets.filter(s => !excludeSet.has(String(s.name).trim().toLowerCase()))
     : sheets;
 
-  sel.innerHTML = filtered.map(s =>
-    `<option value="${HB.escapeHtml(s.name)}">${HB.escapeHtml(`${s.name} (${s.rows} صف)`)}</option>`
-  ).join('') + '<option value="__custom__">+ تاب جديد / اسم آخر...</option>';
+  sel.innerHTML = filtered.map(s => {
+    const label = s.rows != null ? `${s.name} (${s.rows} صف)` : s.name;
+    return `<option value="${HB.escapeHtml(s.name)}">${HB.escapeHtml(label)}</option>`;
+  }).join('') + '<option value="__custom__">+ تاب جديد / اسم آخر...</option>';
 
-  if (filtered.some(s => s.name === prev)) sel.value = prev;
+  if (prev && filtered.some(s => s.name === prev)) sel.value = prev;
   else if (filtered.length) sel.value = filtered[0].name;
   sel.dispatchEvent(new Event('change'));
   return filtered.length;
+};
+
+HB.syncAllLiveTabs = async function (showToast = false) {
+  if (HB._syncInFlight) return;
+  HB._syncInFlight = true;
+  try {
+    const excludeInstall = new Set(['باسورد', 'password', 'تباديل', 'نواقص']);
+    const [facSheets, instSheets] = await Promise.all([
+      HB.Bridge.listSheets('factory').catch(() => null),
+      HB.Bridge.listSheets('install').catch(() => null)
+    ]);
+
+    if (facSheets && facSheets.length) {
+      // عرض أحدث تاب أولاً (مثل 22، 21.. ثم all) لسهولة الاختيار
+      const orderedFac = [...facSheets].sort((a, b) => {
+        if (a.name === 'all') return 1;
+        if (b.name === 'all') return -1;
+        const na = Number(a.name), nb = Number(b.name);
+        if (!Number.isNaN(na) && !Number.isNaN(nb)) return nb - na;
+        return 0;
+      });
+      HB.populateTabSelect('sort-sheet-name', orderedFac);
+    }
+
+    if (instSheets && instSheets.length) {
+      HB.populateTabSelect('acc-sheet-name', instSheets, excludeInstall);
+      HB.populateTabSelect('qual-sheet-name', instSheets, excludeInstall);
+    }
+
+    if (facSheets || instSheets) {
+      const now = new Date();
+      HB._lastSyncTime = now.toTimeString().slice(0, 8);
+      HB.updateBridgeStatusUI();
+      if (showToast) {
+        HB.toast('تم تحديث قوائم كل الشيتات لايف تلقائياً ✅', 'success');
+      }
+    }
+  } finally {
+    HB._syncInFlight = false;
+  }
 };

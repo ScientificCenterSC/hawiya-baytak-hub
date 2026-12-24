@@ -81,6 +81,11 @@ HB.navigate = function (viewId) {
     if (activeBtn) HB.loadDocumentFrame(activeBtn.dataset.docSrc);
   }
 
+  // مزامنة قوائم التابات لايف عند الدخول لأي شاشة مرتبطة بالشيتات
+  if (viewId === 'sorting' || viewId === 'accounts' || viewId === 'quality') {
+    HB.syncAllLiveTabs(false);
+  }
+
   // Close mobile sidebar
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebar-backdrop').classList.remove('open');
@@ -105,6 +110,7 @@ HB.initSettings = async function () {
       installId: document.getElementById('cfg-install-id').value.trim() || HB.DEFAULTS.installId,
       repsLogId: document.getElementById('cfg-reps-id').value.trim() || HB.DEFAULTS.repsLogId
     });
+    HB.syncAllLiveTabs(true);
     HB.toast('تم حفظ الإعدادات محلياً في متصفحك ✅', 'success');
   });
 
@@ -112,6 +118,7 @@ HB.initSettings = async function () {
     localStorage.removeItem(HB.STORAGE_KEY);
     populate();
     HB.updateBridgeStatusUI();
+    HB.syncAllLiveTabs(false);
     HB.toast('تمت استعادة الإعدادات الافتراضية.', 'info');
   });
 
@@ -136,6 +143,7 @@ HB.initSettings = async function () {
           <li>شيت المتابعة والحسابات: متصل (${inst.length} تابات)</li>
         </ul>
       </div>`;
+      HB.syncAllLiveTabs(false);
       HB.toast('الاتصال بجسر Google Sheets يعمل بنجاح ✅', 'success');
     } catch (err) {
       out.innerHTML = `<div class="alert alert-danger"><strong>تعذّر الاتصال:</strong> ${HB.escapeHtml(err.message)}</div>`;
@@ -195,4 +203,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Route from URL hash
   const hash = (location.hash || '').replace('#', '');
   if (hash && HB.VIEW_TITLES[hash]) HB.navigate(hash);
+
+  // مزامنة تلقائية أول ما الصفحة تفتح + كل 60 ثانية + عند الرجوع لتبويب المتصفح
+  HB.syncAllLiveTabs(false);
+  setInterval(() => {
+    if (document.visibilityState === 'visible') HB.syncAllLiveTabs(false);
+  }, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') HB.syncAllLiveTabs(false);
+  });
 });

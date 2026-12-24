@@ -1,5 +1,5 @@
 /* ==========================================================================
-   جسر الاتصال الحي مع Google Sheets (Apps Script Web App + Public CSV Read)
+   جسر الاتصال الحي مع Google Sheets (قراءة لايف تلقائية + كتابة عبر Apps Script)
    ========================================================================== */
 
 window.HB = window.HB || {};
@@ -8,6 +8,14 @@ HB.Bridge = {
   isConfigured() {
     const cfg = HB.getSettings();
     return Boolean(cfg.bridgeUrl && cfg.bridgeUrl.trim().startsWith('http'));
+  },
+
+  getSheetIdByTarget(target) {
+    const cfg = HB.getSettings();
+    if (target === 'factory') return cfg.factoryId;
+    if (target === 'install') return cfg.installId;
+    if (target === 'repsLog') return cfg.repsLogId;
+    return target;
   },
 
   async get(action, params = {}) {
@@ -19,10 +27,11 @@ HB.Bridge = {
     url.searchParams.set('factoryId', cfg.factoryId);
     url.searchParams.set('installId', cfg.installId);
     url.searchParams.set('repsLogId', cfg.repsLogId);
+    url.searchParams.set('_t', String(Date.now()));
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
     });
-    const res = await fetch(url.toString(), { method: 'GET' });
+    const res = await fetch(url.toString(), { method: 'GET', cache: 'no-store' });
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || 'فشل الاتصال بالجسر');
     return json;
@@ -52,11 +61,33 @@ HB.Bridge = {
     return json;
   },
 
-  // قراءة مباشرة لأي تاب عام من رابط Google Sheet (fallback لو الجسر مش متفعّل)
+  // اكتشاف أسماء كل التابات الحية تلقائياً من صفحة htmlview بدون أي إعداد
+  async listPublicSheets(spreadsheetId) {
+    const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/htmlview?_t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('تعذّر قراءة قائمة التابات الحية من Google Sheets.');
+    const html = await res.text();
+    const regex = /items\.push\(\{name:\s*"((?:\\.|[^"\\])*)"/g;
+    const names = [];
+    let match;
+    while ((match = regex.exec(html)) !== null) {
+      let decoded = match[1];
+      try {
+        decoded = JSON.parse(`"${match[1]}"`);
+      } catch (e) {
+        // fallback as-is
+      }
+      if (decoded && !names.includes(decoded)) names.push(decoded);
+    }
+    if (!names.length) throw new Error('لم يتم العثور على أسماء تابات داخل الشيت.');
+    return names.map(name => ({ name, rows: null }));
+  },
+
+  // قراءة مباشرة لأي تاب عام من رابط Google Sheet مع منع الكاش
   async readPublicSheetCsv(spreadsheetId, sheetName) {
-    const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`تعذّر قراءة التاب "${sheetName}" من Google Sheets (تأكّد من الاسم وصلاحية المشاركة أو اربط الجسر).`);
+    const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`تعذّر قراءة التاب "${sheetName}" من Google Sheets.`);
     const text = await res.text();
     const wb = XLSX.read(text, { type: 'string', raw: true });
     const ws = wb.Sheets[wb.SheetNames[0]];
@@ -65,35 +96,64 @@ HB.Bridge = {
   },
 
   async listSheets(target) {
-    const res = await this.get('listSheets', { target });
-    return res.sheets || [];
+    if (this.isConfigured()) {
+      try {
+        const res = await this.get('listSheets', { target });
+        return res.sheets || [];
+      } catch (e) {
+        // fallback للقراءة الحية المباشرة لو تعذّر الجسر مؤقتاً
+      }
+    }
+    const id = this.getSheetIdByTarget(target);
+    return await this.listPublicSheets(id);
   },
 
   async readSheet(target, sheetName) {
-    const cfg = HB.getSettings();
     if (this.isConfigured()) {
-      const res = await this.get('readSheet', { target, sheet: sheetName });
-      return res.data;
+      try {
+        const res = await this.get('readSheet', { target, sheet: sheetName });
+        return res.data;
+      } catch (e) {
+        // fallback للقراءة الحية المباشرة
+      }
     }
-    const id = target === 'factory' ? cfg.factoryId : (target === 'install' ? cfg.installId : cfg.repsLogId);
+    const id = this.getSheetIdByTarget(target);
     const data = await this.readPublicSheetCsv(id, sheetName);
     return { sheetName, headers: data.headers, rows: data.rows };
   },
 
   async readLightOrders(includeDaily = true) {
     if (this.isConfigured()) {
-      const res = await this.get('readLightOrders', { includeDaily: includeDaily ? 'true' : 'false' });
-      return new Set((res.orders || []).map(HB.cleanOrderNum));
+      try {
+        const res = await this.get('readLightOrders', { includeDaily: includeDaily ? 'true' : 'false' });
+        return new Set((res.orders || []).map(HB.cleanOrderNum));
+      } catch (e) {
+        // fallback للقراءة الحية المباشرة
+      }
     }
-    // fallback: read 'all' tab via public gviz CSV
-    const cfg = HB.getSettings();
-    const data = await this.readPublicSheetCsv(cfg.factoryId, 'all');
+    const factoryId = this.getSheetIdByTarget('factory');
+    let tabNames = ['all'];
+    if (includeDaily) {
+      try {
+        const liveTabs = await this.listPublicSheets(factoryId);
+        tabNames = liveTabs.map(t => t.name);
+      } catch (e) {
+        tabNames = ['all'];
+      }
+    }
     const set = new Set();
-    for (const r of data.rows) {
-      const ord = HB.cleanOrderNum(r[1]);
-      const k = String(r[10] || '').trim().toUpperCase();
-      if (ord && (k === 'TRUE' || k === '1')) set.add(ord);
-    }
+    await Promise.all(tabNames.map(async (tName) => {
+      try {
+        const data = await this.readPublicSheetCsv(factoryId, tName);
+        for (const r of data.rows) {
+          const ord = HB.cleanOrderNum(r[1]);
+          const k = String(r[10] || '').trim().toUpperCase();
+          if (ord && (k === 'TRUE' || k === '1')) set.add(ord);
+        }
+      } catch (e) {
+        // تجاهل أي تاب فارغ/معطّل
+      }
+    }));
     return set;
   }
 };
