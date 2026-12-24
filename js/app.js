@@ -35,18 +35,24 @@ HB.initDocuments = function () {
       doc.querySelectorAll('a[href="index.html"]').forEach(el => {
         el.style.display = 'none';
       });
-      // إزالة الهوامش الخارجية الزائدة إن وُجدت
+      // إزالة الهوامش الخارجية الزائدة مع إبقاء خلفية المعاينة لوضوح حدود ورقة A4
       if (doc.body) {
-        doc.body.style.paddingTop = '14px';
-        doc.body.style.backgroundColor = '#ffffff';
+        doc.body.style.paddingTop = '10px';
       }
-      // ضبط الارتفاع ليناسب المحتوى بسلاسة
+      // ضبط الارتفاع ليناسب المحتوى بسلاسة باستخدام ResizeObserver لكل المستندات
       const adjustHeight = () => {
         const h = Math.max(doc.documentElement?.scrollHeight || 0, doc.body?.scrollHeight || 0, 760);
-        frame.style.height = `${Math.min(h + 24, 3200)}px`;
+        frame.style.height = `${Math.min(h + 32, 3400)}px`;
       };
-      setTimeout(adjustHeight, 250);
-      setTimeout(adjustHeight, 900);
+      adjustHeight();
+      setTimeout(adjustHeight, 300);
+      setTimeout(adjustHeight, 1000);
+      setTimeout(adjustHeight, 2000);
+      if (window.ResizeObserver && doc.body) {
+        if (frame._ro) frame._ro.disconnect();
+        frame._ro = new ResizeObserver(adjustHeight);
+        frame._ro.observe(doc.body);
+      }
     } catch (e) {
       // تجاهل أي خطأ متصفح
     }
