@@ -163,6 +163,19 @@
             <div class="md:col-span-2">
                 <label class="block text-sm font-semibold text-gray-700 mb-1">أسباب الإنذار والمخالفة</label>
                 <textarea id="inputWarnReason" oninput="updatePreview()" rows="4" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-red-800 outline-none resize-y" placeholder="اكتب أسباب توجيه هذا الإنذار بوضوح..."></textarea>
+                <div class="mt-3 bg-red-50/60 p-3 rounded-lg border border-red-100">
+                    <div class="flex items-center justify-between gap-3 mb-2">
+                        <label for="inputWarnFontSize" class="text-xs font-bold text-red-900">حجم خط أسباب الإنذار:</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="stepWarnFont(-1)" class="w-7 h-7 rounded bg-white border border-red-200 text-red-900 font-bold hover:bg-red-100 leading-none">-</button>
+                            <span id="warnFontSizeDisplay" class="text-red-900 font-black text-xs min-w-[42px] text-center">تلقائي</span>
+                            <button type="button" onclick="stepWarnFont(1)" class="w-7 h-7 rounded bg-white border border-red-200 text-red-900 font-bold hover:bg-red-100 leading-none">+</button>
+                            <button type="button" onclick="resetWarnFontAuto()" class="text-[11px] bg-white border border-gray-300 text-gray-600 px-2 py-1 rounded font-bold hover:bg-gray-100">تلقائي</button>
+                        </div>
+                    </div>
+                    <input type="range" id="inputWarnFontSize" min="10" max="26" value="16" step="1" class="w-full cursor-pointer accent-red-800" oninput="onManualWarnFont()">
+                    <div class="flex justify-between text-[11px] text-gray-500 mt-0.5"><span>أصغر (10)</span><span>أكبر (26)</span></div>
+                </div>
             </div>
         </div>
 
@@ -283,6 +296,27 @@
             return `WRN-${datePart}-${randomPart}`;
         }
 
+        let manualWarnFontSize = null;
+
+        function onManualWarnFont() {
+            manualWarnFontSize = parseInt(document.getElementById('inputWarnFontSize').value, 10) || 16;
+            updatePreview();
+        }
+
+        function stepWarnFont(delta) {
+            const slider = document.getElementById('inputWarnFontSize');
+            const cur = manualWarnFontSize !== null ? manualWarnFontSize : (parseInt(slider.value, 10) || 16);
+            const next = Math.max(10, Math.min(26, cur + delta));
+            slider.value = next;
+            manualWarnFontSize = next;
+            updatePreview();
+        }
+
+        function resetWarnFontAuto() {
+            manualWarnFontSize = null;
+            updatePreview();
+        }
+
         function updatePreview() {
             const warnName = document.getElementById('inputWarnName').value;
             const warnRef = document.getElementById('inputWarnRef').value;
@@ -295,12 +329,21 @@
             document.getElementById('displayWarnReason').textContent = warnReason || "لم يتم إدخال تفاصيل...";
 
             const reasonEl = document.getElementById('displayWarnReason');
-            const len = (warnReason || '').length;
-            const lines = (warnReason || '').split('\n').length;
-            if (len > 900 || lines > 14) reasonEl.style.fontSize = '11.5px';
-            else if (len > 600 || lines > 10) reasonEl.style.fontSize = '13px';
-            else if (len > 350 || lines > 6) reasonEl.style.fontSize = '14.5px';
-            else reasonEl.style.fontSize = '16px';
+            const sizeBadge = document.getElementById('warnFontSizeDisplay');
+            if (manualWarnFontSize !== null) {
+                reasonEl.style.fontSize = manualWarnFontSize + 'px';
+                sizeBadge.textContent = manualWarnFontSize + 'px';
+            } else {
+                const len = (warnReason || '').length;
+                const lines = (warnReason || '').split('\n').length;
+                let autoSize = 16;
+                if (len > 900 || lines > 14) autoSize = 11.5;
+                else if (len > 600 || lines > 10) autoSize = 13;
+                else if (len > 350 || lines > 6) autoSize = 14.5;
+                reasonEl.style.fontSize = autoSize + 'px';
+                document.getElementById('inputWarnFontSize').value = Math.round(autoSize);
+                sizeBadge.textContent = 'تلقائي';
+            }
 
             document.title = warnName ? "إنذار - " + warnName : "إشعار إنذار | هوية بيتك";
         }
@@ -308,6 +351,8 @@
         function resetForm() {
             document.querySelectorAll('input[type="text"], textarea').forEach(input => input.value = '');
             document.getElementById('inputWarnType').value = 'إنذار أول';
+            manualWarnFontSize = null;
+            document.getElementById('inputWarnFontSize').value = 16;
             updatePreview();
             document.getElementById('serialDisplay').textContent = generateSerial();
         }
