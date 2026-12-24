@@ -328,3 +328,51 @@ HB.renderKpis = function (containerId, items) {
     </div>
   `).join('');
 };
+
+HB.bindSelectWithCustom = function (selectId, customId, onChange) {
+  const sel = document.getElementById(selectId);
+  const custom = document.getElementById(customId);
+  if (!sel) return;
+  sel.addEventListener('change', () => {
+    if (custom) {
+      if (sel.value === '__custom__') {
+        custom.classList.remove('hidden');
+        custom.focus();
+      } else {
+        custom.classList.add('hidden');
+      }
+    }
+    if (onChange) onChange(HB.getSelectValue(selectId, customId));
+  });
+  if (custom && onChange) {
+    custom.addEventListener('input', () => onChange(custom.value.trim()));
+  }
+};
+
+HB.getSelectValue = function (selectId, customId) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return '';
+  if (sel.value === '__custom__') {
+    const custom = document.getElementById(customId);
+    return custom ? custom.value.trim() : '';
+  }
+  return sel.value.trim();
+};
+
+HB.populateTabSelect = function (selectId, sheets, excludeSet = null) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return 0;
+  const prev = sel.value;
+  const filtered = excludeSet
+    ? sheets.filter(s => !excludeSet.has(String(s.name).trim().toLowerCase()))
+    : sheets;
+
+  sel.innerHTML = filtered.map(s =>
+    `<option value="${HB.escapeHtml(s.name)}">${HB.escapeHtml(`${s.name} (${s.rows} صف)`)}</option>`
+  ).join('') + '<option value="__custom__">+ تاب جديد / اسم آخر...</option>';
+
+  if (filtered.some(s => s.name === prev)) sel.value = prev;
+  else if (filtered.length) sel.value = filtered[0].name;
+  sel.dispatchEvent(new Event('change'));
+  return filtered.length;
+};

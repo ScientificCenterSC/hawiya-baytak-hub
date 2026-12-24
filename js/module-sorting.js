@@ -30,13 +30,17 @@ HB.SortingModule = {
       }
     });
 
-    document.getElementById('btn-sort-load-tabs').addEventListener('click', () => this.loadFactoryTabs());
+    HB.bindSelectWithCustom('sort-sheet-name', 'sort-sheet-custom');
+
+    document.getElementById('btn-sort-load-tabs').addEventListener('click', () => this.loadFactoryTabs(true));
     document.getElementById('btn-sort-fetch-sheet').addEventListener('click', () => this.fetchFactorySheet());
     document.getElementById('btn-sort-run').addEventListener('click', () => this.runSorting());
     document.getElementById('btn-sort-clear').addEventListener('click', () => this.clear());
     document.getElementById('btn-sort-download-zip').addEventListener('click', () => this.downloadAll(true));
     document.getElementById('btn-sort-download-separate').addEventListener('click', () => this.downloadAll(false));
     document.getElementById('btn-sort-push-install').addEventListener('click', () => this.pushToInstallSheet());
+
+    if (HB.Bridge.isConfigured()) this.loadFactoryTabs(false);
   },
 
   clear() {
@@ -49,23 +53,22 @@ HB.SortingModule = {
     document.getElementById('sort-png-previews').innerHTML = '';
   },
 
-  async loadFactoryTabs() {
+  async loadFactoryTabs(showFeedback = true) {
     if (!HB.Bridge.isConfigured()) {
-      HB.toast('لعرض قائمة التابات تلقائياً اربط الجسر من الإعدادات (أو اكتب اسم التاب مثل 22 يدوياً).', 'info', 4500);
+      if (showFeedback) HB.toast('القائمة جاهزة بالتابات المعروفة. لجلب أي تاب جديد أوتوماتيك اربطي جسر Google Sheets من الإعدادات (أو اختاري "+ تاب جديد / اسم آخر...").', 'info', 5200);
       return;
     }
     try {
       const sheets = await HB.Bridge.listSheets('factory');
-      const dl = document.getElementById('factory-tabs-list');
-      dl.innerHTML = sheets.map(s => `<option value="${HB.escapeHtml(s.name)}">${HB.escapeHtml(s.name)} (${s.rows} صف)</option>`).join('');
-      HB.toast(`تم جلب ${sheets.length} تاب من شيت المصنع.`, 'success');
+      const count = HB.populateTabSelect('sort-sheet-name', sheets);
+      if (showFeedback) HB.toast(`تم تحديث القائمة: ${count} تاب من شيت المصنع ✅`, 'success');
     } catch (err) {
-      HB.toast(err.message, 'error');
+      if (showFeedback) HB.toast(err.message, 'error');
     }
   },
 
   async fetchFactorySheet() {
-    const sheetName = document.getElementById('sort-sheet-name').value.trim();
+    const sheetName = HB.getSelectValue('sort-sheet-name', 'sort-sheet-custom');
     if (!sheetName) {
       HB.toast('اكتبي أو اختاري اسم التاب أولاً (مثل: 22).', 'warning');
       return;

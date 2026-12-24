@@ -64,7 +64,9 @@ HB.AccountsModule = {
       }
     });
 
-    document.getElementById('btn-acc-load-tabs').addEventListener('click', () => this.loadInstallTabs());
+    HB.bindSelectWithCustom('acc-sheet-name', 'acc-sheet-custom');
+
+    document.getElementById('btn-acc-load-tabs').addEventListener('click', () => this.loadInstallTabs(true));
     document.getElementById('btn-acc-fetch-sheet').addEventListener('click', () => this.fetchInstallSheet());
     document.getElementById('btn-acc-calc-fees').addEventListener('click', () => this.calculateFees());
     document.getElementById('btn-acc-download-fees').addEventListener('click', () => this.downloadFeesExcel());
@@ -75,10 +77,21 @@ HB.AccountsModule = {
     document.getElementById('btn-cm-download-local').addEventListener('click', () => this.downloadCloseMonthExcel());
     document.getElementById('btn-cm-execute-live').addEventListener('click', () => this.executeCloseMonthLive());
 
-    // Suggest current month tab name (e.g. شهر12)
+    // قائمة الشهور لإقفال الشهر (شهر1..شهر12) + مزامنة عمود شهر الحساب
     const monthNum = new Date().getMonth() + 1;
-    document.getElementById('cm-sheet-name').value = `شهر${monthNum}`;
-    document.getElementById('cm-account-month').value = String(monthNum);
+    const cmSel = document.getElementById('cm-sheet-name');
+    const cmAcc = document.getElementById('cm-account-month');
+    const monthAr = { 1: 'يناير', 2: 'فبراير', 3: 'مارس', 4: 'أبريل', 5: 'مايو', 6: 'يونيو', 7: 'يوليو', 8: 'أغسطس', 9: 'سبتمبر', 10: 'أكتوبر', 11: 'نوفمبر', 12: 'ديسمبر' };
+    cmSel.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="شهر${i + 1}">شهر${i + 1} (${monthAr[i + 1]})</option>`).join('') +
+      '<option value="__custom__">+ اسم آخر...</option>';
+    cmSel.value = `شهر${monthNum}`;
+    cmAcc.value = String(monthNum);
+    HB.bindSelectWithCustom('cm-sheet-name', 'cm-sheet-custom', (val) => {
+      const m = String(val || '').match(/شهر\s*(\d+)/);
+      if (m) cmAcc.value = m[1];
+    });
+
+    if (HB.Bridge.isConfigured()) this.loadInstallTabs(false);
   },
 
   showLoadedInfo(text) {
@@ -86,23 +99,24 @@ HB.AccountsModule = {
       `<div class="alert alert-success" style="margin-bottom:0;"><strong>البيانات المحمّلة:</strong> ${HB.escapeHtml(text)}</div>`;
   },
 
-  async loadInstallTabs() {
+  async loadInstallTabs(showFeedback = true) {
     if (!HB.Bridge.isConfigured()) {
-      HB.toast('لعرض قائمة التابات اربط جسر Google Sheets من الإعدادات (أو اكتب اسم التاب مثل install أو شهر11 يدوياً).', 'info', 4500);
+      if (showFeedback) HB.toast('القائمة جاهزة بالتابات المعروفة. لجلب أي تاب جديد أوتوماتيك اربطي جسر Google Sheets من الإعدادات (أو اختاري "+ تاب جديد / اسم آخر...").', 'info', 5200);
       return;
     }
     try {
       const sheets = await HB.Bridge.listSheets('install');
-      const dl = document.getElementById('install-tabs-list');
-      dl.innerHTML = sheets.map(s => `<option value="${HB.escapeHtml(s.name)}">${HB.escapeHtml(s.name)} (${s.rows} صف)</option>`).join('');
-      HB.toast(`تم جلب ${sheets.length} تاب من شيت install هوية بيتك.`, 'success');
+      const exclude = new Set(['باسورد', 'password', 'تباديل', 'نواقص']);
+      const count = HB.populateTabSelect('acc-sheet-name', sheets, exclude);
+      HB.populateTabSelect('qual-sheet-name', sheets, exclude);
+      if (showFeedback) HB.toast(`تم تحديث القائمة: ${count} تاب من شيت install هوية بيتك ✅`, 'success');
     } catch (err) {
-      HB.toast(err.message, 'error');
+      if (showFeedback) HB.toast(err.message, 'error');
     }
   },
 
   async fetchInstallSheet() {
-    const sheetName = document.getElementById('acc-sheet-name').value.trim() || 'install';
+    const sheetName = HB.getSelectValue('acc-sheet-name', 'acc-sheet-custom') || 'install';
     HB.setLoading('acc-loading', 'acc-loading-text', true, `جاري جلب تاب "${sheetName}" من شيت الحسابات...`);
     try {
       const data = await HB.Bridge.readSheet('install', sheetName);
@@ -572,7 +586,7 @@ HB.AccountsModule = {
   },
 
   async downloadCloseMonthExcel() {
-    const monthName = document.getElementById('cm-sheet-name').value.trim() || 'شهرجديد';
+    const monthName = HB.getSelectValue('cm-sheet-name', 'cm-sheet-custom') || 'شهرجديد';
     const accountMonth = document.getElementById('cm-account-month').value.trim();
     const applyFees = document.getElementById('cm-apply-fees').checked;
     const src = (applyFees && this.state.calculatedRows.length) ? this.state.calculatedRows : this.state.rawRows;
@@ -608,7 +622,7 @@ HB.AccountsModule = {
       HB.toast('اربط رابط الجسر أولاً من الإعدادات.', 'warning');
       return;
     }
-    const monthName = document.getElementById('cm-sheet-name').value.trim();
+    const monthName = HB.getSelectValue('cm-sheet-name', 'cm-sheet-custom');
     if (!monthName) {
       HB.toast('اكتبي اسم تاب الشهر الجديد (مثال: شهر12).', 'warning');
       return;

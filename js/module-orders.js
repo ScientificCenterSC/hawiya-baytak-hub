@@ -27,14 +27,24 @@ HB.OrdersModule = {
 
   init() {
     const dateInput = document.getElementById('ord-date');
-    const sheetInput = document.getElementById('ord-sheet-name');
+    const sheetSelect = document.getElementById('ord-sheet-name');
     const today = HB.todayISO();
     dateInput.value = today;
-    sheetInput.value = String(Number(today.split('-')[2]));
+
+    let opts = '';
+    for (let d = 1; d <= 31; d++) {
+      opts += `<option value="${d}">${d}</option>`;
+    }
+    opts += '<option value="all">all (الأرشيف)</option><option value="__custom__">+ تاب جديد / اسم آخر...</option>';
+    sheetSelect.innerHTML = opts;
+    sheetSelect.value = String(Number(today.split('-')[2]));
+    HB.bindSelectWithCustom('ord-sheet-name', 'ord-sheet-custom');
 
     dateInput.addEventListener('change', () => {
       if (dateInput.value) {
-        sheetInput.value = String(Number(dateInput.value.split('-')[2]));
+        const dayStr = String(Number(dateInput.value.split('-')[2]));
+        sheetSelect.value = dayStr;
+        sheetSelect.dispatchEvent(new Event('change'));
       }
     });
 
@@ -632,7 +642,7 @@ HB.OrdersModule = {
       HB.navigate('settings');
       return;
     }
-    const sheetName = document.getElementById('ord-sheet-name').value.trim();
+    const sheetName = HB.getSelectValue('ord-sheet-name', 'ord-sheet-custom');
     const mode = document.getElementById('ord-write-mode').value;
     if (!sheetName) {
       HB.toast('اكتبي اسم التاب المطلوب في شيت المصنع.', 'warning');
