@@ -131,9 +131,9 @@
 
             <article class="step-card" data-goto="documents">
               <span class="step-num">5</span>
-              <h3>نظام إصدار المستندات</h3>
-              <p>البوابة الكاملة لإصدار إشعارات الخصم والإنذار والمذكرات والخطابات الرسمية وكشوفات المناديب (نسخة <code>Debit_Note</code>).</p>
-              <span class="step-meta">افتح البوابة ←</span>
+              <h3>إصدار المستندات الرسمية</h3>
+              <p>مُدمج بالكامل داخل المنصة: إشعار خصم، إشعار إنذار، مذكرة / خطاب رسمي، وكشوفات المناديب (PDF).</p>
+              <span class="step-meta">افتح الأداة ←</span>
             </article>
 
             <article class="step-card" data-goto="settings">
@@ -557,39 +557,15 @@
 
         <!-- ===================== VIEW: 5. DOCUMENTS ===================== -->
         <section id="view-documents" class="view-panel">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">نظام إصدار المستندات الرسمية (Debit_Note)</h3>
-                <p class="card-subtitle">مُدمج بالكامل داخل المنصة — إشعار خصم، إشعار إنذار، مذكرة رسمية، وكشوفات المناديب</p>
-              </div>
-              <a href="documents/index.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">فتح في نافذة مستقلة ↗</a>
+          <div class="card" style="padding: 16px 20px 20px;">
+            <div class="subtabs" id="doc-subtabs" role="tablist" style="margin-bottom: 14px;">
+              <button type="button" class="subtab-btn active" data-doc-src="documents/debit.html" data-doc-title="إشعار خصم">إشعار خصم</button>
+              <button type="button" class="subtab-btn" data-doc-src="documents/warning.html" data-doc-title="إشعار إنذار">إشعار إنذار</button>
+              <button type="button" class="subtab-btn" data-doc-src="documents/memo.html" data-doc-title="مذكرة / خطاب رسمي">مذكرة / خطاب رسمي</button>
+              <button type="button" class="subtab-btn" data-doc-src="documents/delegate.html" data-doc-title="حساب المناديب والتركيبات">كشوفات المناديب (PDF)</button>
             </div>
-            <div class="pipeline-grid" style="margin-bottom:0;">
-              <a class="step-card" href="documents/debit.html" target="_blank" rel="noopener">
-                <span class="step-num">خصم</span>
-                <h3>إشعار خصم</h3>
-                <p>إصدار ومعاينة وطباعة إشعار خصم برقم تسلسلي تلقائي.</p>
-                <span class="step-meta">فتح ↗</span>
-              </a>
-              <a class="step-card" href="documents/warning.html" target="_blank" rel="noopener">
-                <span class="step-num">إنذار</span>
-                <h3>إشعار إنذار</h3>
-                <p>إصدار ومعاينة وطباعة إشعار إنذار رسمي برقم تسلسلي.</p>
-                <span class="step-meta">فتح ↗</span>
-              </a>
-              <a class="step-card" href="documents/memo.html" target="_blank" rel="noopener">
-                <span class="step-num">خطاب</span>
-                <h3>مذكرة / خطاب رسمي</h3>
-                <p>إصدار المذكرات والخطابات الرسمية بشعار مؤسسة هوية بيتك.</p>
-                <span class="step-meta">فتح ↗</span>
-              </a>
-              <a class="step-card" href="documents/delegate.html" target="_blank" rel="noopener">
-                <span class="step-num">PDF</span>
-                <h3>حساب المناديب والتركيبات</h3>
-                <p>قراءة ملفات Excel عبر 3 أوضاع وتصدير كشوفات PDF مجمّعة في ZIP.</p>
-                <span class="step-meta">فتح ↗</span>
-              </a>
+            <div class="doc-frame-wrap">
+              <iframe id="doc-frame" title="نظام إصدار المستندات" class="doc-frame" loading="lazy"></iframe>
             </div>
           </div>
         </section>

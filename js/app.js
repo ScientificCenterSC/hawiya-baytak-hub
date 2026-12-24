@@ -10,8 +10,55 @@ HB.VIEW_TITLES = {
   sorting: 'الفرز ومتابعة التركيب',
   accounts: 'حسابات المناديب وإقفال الشهر',
   quality: 'تقرير الجودة',
-  documents: 'نظام إصدار المستندات الرسمية',
+  documents: 'إصدار المستندات الرسمية',
   settings: 'الإعدادات وربط Google Sheets'
+};
+
+HB.loadDocumentFrame = function (src) {
+  const frame = document.getElementById('doc-frame');
+  if (!frame || !src) return;
+  if (frame.getAttribute('data-loaded-src') === src) return;
+  frame.setAttribute('data-loaded-src', src);
+  frame.src = src;
+};
+
+HB.initDocuments = function () {
+  const frame = document.getElementById('doc-frame');
+  const btns = document.querySelectorAll('#doc-subtabs .subtab-btn[data-doc-src]');
+  if (!frame || !btns.length) return;
+
+  frame.addEventListener('load', () => {
+    try {
+      const doc = frame.contentDocument || frame.contentWindow?.document;
+      if (!doc) return;
+      // إخفاء زر "العودة للرئيسية" الداخلي حتى يبدو المستند جزءاً أصيلاً من المنصة
+      doc.querySelectorAll('a[href="index.html"]').forEach(el => {
+        el.style.display = 'none';
+      });
+      // إزالة الهوامش الخارجية الزائدة إن وُجدت
+      if (doc.body) {
+        doc.body.style.paddingTop = '14px';
+        doc.body.style.backgroundColor = '#ffffff';
+      }
+      // ضبط الارتفاع ليناسب المحتوى بسلاسة
+      const adjustHeight = () => {
+        const h = Math.max(doc.documentElement?.scrollHeight || 0, doc.body?.scrollHeight || 0, 760);
+        frame.style.height = `${Math.min(h + 24, 3200)}px`;
+      };
+      setTimeout(adjustHeight, 250);
+      setTimeout(adjustHeight, 900);
+    } catch (e) {
+      // تجاهل أي خطأ متصفح
+    }
+  });
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      HB.loadDocumentFrame(btn.dataset.docSrc);
+    });
+  });
 };
 
 HB.navigate = function (viewId) {
@@ -27,6 +74,12 @@ HB.navigate = function (viewId) {
 
   document.getElementById('topbar-title').textContent = HB.VIEW_TITLES[viewId];
   history.replaceState(null, '', `#${viewId}`);
+
+  // تحميل أول مستند تلقائياً عند فتح قسم المستندات داخل المنصة
+  if (viewId === 'documents') {
+    const activeBtn = document.querySelector('#doc-subtabs .subtab-btn.active') || document.querySelector('#doc-subtabs .subtab-btn');
+    if (activeBtn) HB.loadDocumentFrame(activeBtn.dataset.docSrc);
+  }
 
   // Close mobile sidebar
   document.getElementById('sidebar').classList.remove('open');
@@ -133,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   HB.updateBridgeStatusUI();
   HB.initSettings();
+  HB.initDocuments();
   HB.OrdersModule.init();
   HB.SortingModule.init();
   HB.AccountsModule.init();
