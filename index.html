@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة أتمتة هوية بيتك | Hawiya Baytak Hub</title>
+  <meta name="description" content="المنصة المتكاملة لإدارة وأتمتة طلبيات هوية بيتك: المصنع، الفرز، متابعة التركيب، حسابات المناديب، إقفال الشهر، تقرير الجودة وإصدار المستندات.">
+  <link rel="icon" type="image/png" href="assets/logo1.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Client-side document & spreadsheet libraries -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Backdrop (mobile) -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="القائمة الرئيسية">
+      <div class="sidebar-brand">
+        <img src="assets/logo1.png" alt="شعار هوية بيتك" class="sidebar-logo">
+        <div class="sidebar-brand-text">
+          <h2>هوية بيتك</h2>
+          <span>منصة التشغيل والأتمتة</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-view="home" id="nav-home">
+          <span class="nav-num">⌂</span>
+          <span>الرئيسية</span>
+        </button>
+
+        <div class="nav-section-label">دورة العمل اليومية والشهرية</div>
+        <button class="nav-btn" data-view="orders" id="nav-orders">
+          <span class="nav-num">1</span>
+          <span>تجهيز الطلبيات والمصنع</span>
+        </button>
+        <button class="nav-btn" data-view="sorting" id="nav-sorting">
+          <span class="nav-num">2</span>
+          <span>الفرز ومتابعة التركيب</span>
+        </button>
+        <button class="nav-btn" data-view="accounts" id="nav-accounts">
+          <span class="nav-num">3</span>
+          <span>الحسابات وإقفال الشهر</span>
+        </button>
+        <button class="nav-btn" data-view="quality" id="nav-quality">
+          <span class="nav-num">4</span>
+          <span>تقرير الجودة</span>
+        </button>
+
+        <div class="nav-section-label">أدوات مساعدة</div>
+        <button class="nav-btn" data-view="documents" id="nav-documents">
+          <span class="nav-num">5</span>
+          <span>إصدار المستندات</span>
+        </button>
+        <button class="nav-btn" data-view="settings" id="nav-settings">
+          <span class="nav-num">⚙</span>
+          <span>الإعدادات وربط الشيتات</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="bridge-status-btn" class="bridge-pill" type="button">
+          <span id="bridge-dot" class="status-dot"></span>
+          <span id="bridge-label">وضع الملفات المحلية</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
+          <h1 id="topbar-title" class="topbar-title">منصة أتمتة هوية بيتك</h1>
+        </div>
+        <div class="topbar-actions">
+          <a href="https://docs.google.com/spreadsheets/d/15jzhnQ3jv5U90C_rr6jkB7pG2dV8AHufyzOKJvAQ3Zg/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">شيت المصنع ↗</a>
+          <a href="https://docs.google.com/spreadsheets/d/1JlEVifmJnsiDvieYlsfgJKO9nDJRq5CXjhBgRXFZRBM/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">شيت الحسابات ↗</a>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ===================== VIEW: HOME ===================== -->
+        <section id="view-home" class="view-panel active">
+          <div class="hero-card">
+            <div>
+              <h2>كل دورة شغل «هوية بيتك» في منصة واحدة</h2>
+              <p>من رفع ملفات الطلبية واستخراج ملفات المصنع الـ 10، لفرز المناديب وإصدار فواتير الـ PNG، وحساب الرواتب والملخص المالي، وإقفال الشهر وتقارير الجودة والمستندات الرسمية — مضغوط ZIP أو منفصل، أو مرتبط مباشرة بشيتات Google Sheets الحية.</p>
+            </div>
+            <img src="assets/logo1.png" alt="هوية بيتك" class="hero-logo">
+          </div>
+
+          <div class="pipeline-grid">
+            <article class="step-card" data-goto="orders">
+              <span class="step-num">1</span>
+              <h3>تجهيز الطلبيات والمصنع</h3>
+              <p>رفع ملف <code>tab_grabber_export</code> وإكسيل سلة (أو تيمبليت جاهز) ← استخراج الـ 10 ملفات (Excel + PDF + الـ 6 تصنيفات) مع خيار ZIP أو منفصل، والإرسال المباشر لشيت المصنع.</p>
+              <span class="step-meta">افتح الأداة ←</span>
+            </article>
+
+            <article class="step-card" data-goto="sorting">
+              <span class="step-num">2</span>
+              <h3>الفرز ومتابعة التركيب</h3>
+              <p>اختيار اسم التاب من شيت المصنع (أو رفع ملف) + لصق رسالة الواتساب ← تقرير المطابقة + ملف الإكسيل + فواتير PNG لكل مندوب + إضافة تلقائية لشيت متابعة التركيب <code>install</code>.</p>
+              <span class="step-meta">افتح الأداة ←</span>
+            </article>
+
+            <article class="step-card" data-goto="accounts">
+              <span class="step-num">3</span>
+              <h3>الحسابات وإقفال الشهر</h3>
+              <p>حساب الأجور مع الإضاءة والكميات (<code>20/10</code> و<code>25/20</code>) ← ملخص الأعداد والمرتبات المنسّق ← إقفال الشهر بإنشاء تاب <code>شهرX</code> ونقل المنجز وإزالته من <code>install</code>.</p>
+              <span class="step-meta">افتح الأداة ←</span>
+            </article>
+
+            <article class="step-card" data-goto="quality">
+              <span class="step-num">4</span>
+              <h3>تقرير الجودة</h3>
+              <p>إصدار تقرير تركيب طلبات ما بعد الاعتماد حسب نطاق التاريخ والشكل (<code>1</code> افتراضياً) مع تنظيف العنوان الوطني وتصدير Excel وPDF رسمي باسم مؤسسة هوية بيتك.</p>
+              <span class="step-meta">افتح الأداة ←</span>
+            </article>
+
+            <article class="step-card" data-goto="documents">
+              <span class="step-num">5</span>
+              <h3>نظام إصدار المستندات</h3>
+              <p>البوابة الكاملة لإصدار إشعارات الخصم والإنذار والمذكرات والخطابات الرسمية وكشوفات المناديب (نسخة <code>Debit_Note</code>).</p>
+              <span class="step-meta">افتح البوابة ←</span>
+            </article>
+
+            <article class="step-card" data-goto="settings">
+              <span class="step-num">⚙</span>
+              <h3>الإعدادات وجسر Google Sheets</h3>
+              <p>ربط رابط الـ Web App لمرة واحدة لتمكين القراءة والكتابة المباشرة على شيتات <code>factory</code> و<code>install</code>، مع كود <code>Bridge.gs</code> جاهز للنسخ.</p>
+              <span class="step-meta">إعداد الربط ←</span>
+            </article>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">الروابط الحية المرتبطة</h3>
+                <p class="card-subtitle">تفتح مباشرة في نافذة جديدة بدون تخزين أي بيانات ثابتة داخل الموقع</p>
+              </div>
+            </div>
+            <div class="links-grid">
+              <a class="link-tile" href="https://docs.google.com/spreadsheets/d/15jzhnQ3jv5U90C_rr6jkB7pG2dV8AHufyzOKJvAQ3Zg/edit" target="_blank" rel="noopener">
+                <div>
+                  <strong>factory هوية بيتك</strong>
+                  <span>شيت المصنع والدفعات اليومية والإضاءة</span>
+                </div>
+                <span>↗</span>
+              </a>
+              <a class="link-tile" href="https://docs.google.com/spreadsheets/d/1JlEVifmJnsiDvieYlsfgJKO9nDJRq5CXjhBgRXFZRBM/edit" target="_blank" rel="noopener">
+                <div>
+                  <strong>install هوية بيتك</strong>
+                  <span>المتابعة، الحسابات، التباديل والنواقص</span>
+                </div>
+                <span>↗</span>
+              </a>
+              <a class="link-tile" href="https://docs.google.com/spreadsheets/d/1XTJG0o99BLEe-Njcync4NXiU77Fhrv41yfSO-X8wLBc/edit" target="_blank" rel="noopener">
+                <div>
+                  <strong>INSTALL (المناديب)</strong>
+                  <span>سجل التركيب الميداني والصور</span>
+                </div>
+                <span>↗</span>
+              </a>
+              <a class="link-tile" href="https://homeidentitysa.com/" target="_blank" rel="noopener">
+                <div>
+                  <strong>متجر هوية بيتك</strong>
+                  <span>homeidentitysa.com</span>
+                </div>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: 1. ORDERS & FACTORY ===================== -->
+        <section id="view-orders" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">الخطوة 1 — رفع ملفات الطلبية الجديدة</h3>
+                <p class="card-subtitle">يدعم ملف <code>tab_grabber_export (.txt)</code> + ملف سلة (<code>.xlsx</code>)، أو رفع ملف تيمبليت جاهز مباشرة</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="ord-date">تاريخ الطلبية</label>
+                <input type="date" id="ord-date">
+                <div class="field-hint">يُستخدم تلقائياً لتسمية المجلد والملفات وعمود <code>n_order</code> (مثل <code>24.12</code>)</div>
+              </div>
+              <div class="field">
+                <label for="ord-sheet-name">اسم التاب عند الإرسال لشيت المصنع</label>
+                <input type="text" id="ord-sheet-name" placeholder="مثال: 24">
+                <div class="field-hint">تلقائياً يأخذ رقم اليوم، ويمكنك تغييره لأي اسم</div>
+              </div>
+              <div class="field">
+                <label for="ord-write-mode">وضع الكتابة في شيت المصنع</label>
+                <select id="ord-write-mode">
+                  <option value="create_or_append">إنشاء تاب جديد أو الإضافة لآخره</option>
+                  <option value="replace">استبدال محتوى التاب إذا كان موجوداً</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-box" id="box-ord-txt">
+                <input type="file" id="ord-txt-file" accept=".txt">
+                <strong>ملف التابات الخام (.txt)</strong>
+                <span id="lbl-ord-txt">اضغط أو اسحب ملف tab_grabber_export</span>
+              </div>
+              <div class="upload-box" id="box-ord-xlsx">
+                <input type="file" id="ord-xlsx-file" accept=".xlsx,.xls">
+                <strong>ملف سلة أو تيمبليت جاهز (.xlsx)</strong>
+                <span id="lbl-ord-xlsx">إكسيل سلة لتأكيد الجوالات (أو تيمبليت جاهز بدون txt)</span>
+              </div>
+            </div>
+
+            <div id="ord-loading" class="loading-bar"><span class="spinner"></span><span id="ord-loading-text">جاري المعالجة...</span></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-ord-process">معالجة الطلبية وتجهيز الملفات</button>
+              <button type="button" class="btn btn-secondary" id="btn-ord-clear">مسح</button>
+            </div>
+          </div>
+
+          <div id="ord-results" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">ملخص الطلبية والتصنيفات</h3>
+                  <p class="card-subtitle" id="ord-summary-sub"></p>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-gold" id="btn-ord-download-zip">تحميل الـ 10 ملفات مضغوط (ZIP)</button>
+                  <button type="button" class="btn btn-secondary" id="btn-ord-download-separate">تحميل منفصل</button>
+                  <button type="button" class="btn btn-success" id="btn-ord-push-sheet">إرسال لشيت المصنع ↗</button>
+                </div>
+              </div>
+
+              <div id="ord-kpis" class="kpi-grid"></div>
+              <div id="ord-alerts"></div>
+
+              <div class="chip-row" id="ord-filter-chips">
+                <button type="button" class="chip active" data-filter="all">الكل</button>
+                <button type="button" class="chip" data-filter="light">بإضاءة</button>
+                <button type="button" class="chip" data-filter="black">بلاك</button>
+                <button type="button" class="chip" data-filter="gold">ذهبي</button>
+                <button type="button" class="chip" data-filter="silver">سلفر</button>
+                <button type="button" class="chip" data-filter="notes">بملاحظات / تصميم خاص</button>
+                <button type="button" class="chip" data-filter="multi">متعدد الصفوف</button>
+              </div>
+
+              <div class="btn-row" style="margin-bottom: 12px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-ord-print-factory">معاينة / طباعة PDF المصنع (دقة أصلية)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-ord-print-light">معاينة / طباعة PDF الإضاءة (دقة أصلية)</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table" id="ord-preview-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: 2. SORTING & INSTALL ===================== -->
+        <section id="view-sorting" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">الخطوة 2 — اختيار الشيت ولصق رسالة الفرز</h3>
+                <p class="card-subtitle">اكتبي/اختاري اسم التاب من شيت المصنع مباشرة (أو ارفعي Excel/CSV) ثم الصقي رسالة الواتساب</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="sort-sheet-name">اسم التاب في شيت المصنع (<code>factory هوية بيتك</code>)</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="sort-sheet-name" list="factory-tabs-list" placeholder="مثال: 22 أو 21 أو all">
+                  <datalist id="factory-tabs-list"></datalist>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-sort-load-tabs">تحديث القائمة</button>
+                </div>
+                <div class="field-hint">اضغطي "جلب الشيت" لقراءة البيانات لايف، أو ارفعي ملف بالأسفل</div>
+              </div>
+              <div class="field" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn btn-primary" id="btn-sort-fetch-sheet" style="width:100%;">جلب بيانات التاب من شيت المصنع</button>
+              </div>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-box" id="box-sort-file">
+                <input type="file" id="sort-excel-file" accept=".xlsx,.xls,.csv">
+                <strong>أو رفع ملف Excel / CSV بدلاً من الشيت الحي</strong>
+                <span id="lbl-sort-file">يدعم عمود order_number والأعمدة القياسية</span>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 16px;">
+              <label for="sort-whatsapp-text">رسالة الواتساب الخاصة بالفرز</label>
+              <textarea id="sort-whatsapp-text" placeholder="[23/12, 10:23 pm] المندوب عمرو&#10;تاريخ/18&#10;&#10;307326161&#10;307168319&#10;..."></textarea>
+              <div class="field-hint">يدعم نفس صيغة الكود الأصلي: أسطر <code>المندوب ...</code> أو <code>ايجكس</code> وتجاهل أسطر <code>تاريخ</code> واستخراج أرقام الطلبات تلقائياً</div>
+            </div>
+
+            <div id="sort-loading" class="loading-bar"><span class="spinner"></span><span id="sort-loading-text">جاري الفرز...</span></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-sort-run">تنفيذ الفرز واستخراج التقرير والصور</button>
+              <button type="button" class="btn btn-secondary" id="btn-sort-clear">مسح</button>
+            </div>
+          </div>
+
+          <div id="sort-results" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">تقرير المطابقة ومخرجات الفرز</h3>
+                  <p class="card-subtitle" id="sort-summary-sub"></p>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-gold" id="btn-sort-download-zip">تحميل الكل مضغوط (ZIP)</button>
+                  <button type="button" class="btn btn-secondary" id="btn-sort-download-separate">تحميل منفصل</button>
+                  <button type="button" class="btn btn-success" id="btn-sort-push-install">إضافة لشيت متابعة التركيب <code>install</code></button>
+                </div>
+              </div>
+
+              <div id="sort-kpis" class="kpi-grid"></div>
+              <div id="sort-report-alerts"></div>
+
+              <h4 style="margin:18px 0 8px; color:var(--navy);">جدول التوزيع النهائي</h4>
+              <div class="table-wrap">
+                <table class="data-table" id="sort-preview-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <h4 style="margin:22px 0 4px; color:var(--navy);">فواتير المناديب (PNG)</h4>
+              <p class="card-subtitle">تُعرض هنا كل صفحة جاهزة للتحميل (15 صف في الصفحة، باتجاه A4 Landscape، مع الشعار وإجمالي اللوحات)</p>
+              <div id="sort-png-previews" class="preview-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: 3. ACCOUNTS & MONTH CLOSING ===================== -->
+        <section id="view-accounts" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">الخطوة 3 — مصدر بيانات الحسابات والتركيب</h3>
+                <p class="card-subtitle">اسحبي تاب مباشرة من <code>install هوية بيتك</code> أو ارفعي ملف Excel/CSV</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="acc-sheet-name">اسم التاب في شيت <code>install هوية بيتك</code></label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="acc-sheet-name" list="install-tabs-list" value="install" placeholder="install أو شهر11">
+                  <datalist id="install-tabs-list"></datalist>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-acc-load-tabs">تحديث القائمة</button>
+                </div>
+              </div>
+              <div class="field" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn btn-primary" id="btn-acc-fetch-sheet" style="width:100%;">جلب بيانات التاب</button>
+              </div>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-box" id="box-acc-file">
+                <input type="file" id="acc-excel-file" accept=".xlsx,.xls,.csv">
+                <strong>أو رفع ملف العمليات (Excel / CSV)</strong>
+                <span id="lbl-acc-file">مثال: ملف install أو ملف شهر محدد</span>
+              </div>
+              <div class="upload-box" id="box-acc-factory-file">
+                <input type="file" id="acc-factory-file" accept=".xlsx,.xls,.csv">
+                <strong>شيت المصنع لحقل الإضاءة (اختياري)</strong>
+                <span id="lbl-acc-factory-file">يُقرأ تلقائياً من الشيت الحي أو ارفعيه هنا</span>
+              </div>
+            </div>
+
+            <div id="acc-loading" class="loading-bar"><span class="spinner"></span><span id="acc-loading-text">جاري القراءة...</span></div>
+            <div id="acc-loaded-info"></div>
+          </div>
+
+          <div class="card">
+            <div class="subtabs" role="tablist">
+              <button type="button" class="subtab-btn active" data-subtab="fees">حساب أجور المناديب</button>
+              <button type="button" class="subtab-btn" data-subtab="summary">ملخص الأعداد والمرتبات</button>
+              <button type="button" class="subtab-btn" data-subtab="close-month">إقفال الشهر ونقل المنجز</button>
+            </div>
+
+            <!-- Subtab 1: Fee Calculator -->
+            <div id="subtab-fees" class="subtab-panel active">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="acc-limit-date">التاريخ الفاصل لتسعير الإضاءة الجديد</label>
+                  <input type="date" id="acc-limit-date" value="2026-07-20">
+                </div>
+                <div class="field" style="display:flex; flex-direction:column; justify-content:center; gap:8px;">
+                  <label class="check-inline"><input type="checkbox" id="acc-sync-done" checked> مزامنة <code>done</code> والتاريخ و <code>person</code> لنفس رقم الطلب</label>
+                  <label class="check-inline"><input type="checkbox" id="acc-include-daily-light" checked> قراءة الإضاءة من تابات المصنع اليومية أيضاً (بجانب <code>all</code>)</label>
+                </div>
+              </div>
+
+              <div class="btn-row" style="margin-bottom:16px;">
+                <button type="button" class="btn btn-primary" id="btn-acc-calc-fees">تشغيل حساب الأجور (20/10 و 25/20)</button>
+                <button type="button" class="btn btn-gold" id="btn-acc-download-fees" disabled>تحميل الشيت المحسوب (.xlsx)</button>
+                <button type="button" class="btn btn-success" id="btn-acc-push-fees" disabled>تحديث الحسابات في الشيت الحي</button>
+              </div>
+
+              <div id="fees-kpis" class="kpi-grid"></div>
+              <div class="table-wrap">
+                <table class="data-table" id="fees-preview-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Subtab 2: Summary Counts & Salaries -->
+            <div id="subtab-summary" class="subtab-panel">
+              <p class="card-subtitle" style="margin-bottom:14px;">يحسب أعداد وإجماليات كل مندوب بنفس منطق وتنسيق <code>Delegate_Accounts_Summary_Styled.xlsx</code> (عادي فردي 20 / عادي مكرر 10 / إضاءة فردي 25 / إضاءة مكرر 20 + جدول دليل الأسعار الجانبي).</p>
+              <div class="btn-row" style="margin-bottom:16px;">
+                <button type="button" class="btn btn-primary" id="btn-acc-build-summary">حساب ملخص الأعداد والمرتبات</button>
+                <button type="button" class="btn btn-gold" id="btn-acc-download-summary" disabled>تحميل Delegate_Accounts_Summary_Styled.xlsx</button>
+              </div>
+              <div id="summary-kpis" class="kpi-grid"></div>
+              <div class="table-wrap">
+                <table class="data-table" id="summary-preview-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Subtab 3: Close Month -->
+            <div id="subtab-close-month" class="subtab-panel">
+              <div class="alert alert-info">
+                تقوم هذه الخطوة بإنشاء تاب جديد باسم الشهر (مثل <strong><code>شهر12</code></strong>) داخل شيت <code>install هوية بيتك</code>، ونقل جميع الطلبات المنجزة (<code>done = TRUE</code>) إليه بنفس الأعمدة والتنسيق، وإزالتها من التاب الأساسي <code>install</code> ليبقى فقط المعلّق/قيد التنفيذ وشحن ايجكس.
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cm-sheet-name">اسم تاب الشهر الجديد</label>
+                  <input type="text" id="cm-sheet-name" placeholder="مثال: شهر12">
+                </div>
+                <div class="field">
+                  <label for="cm-account-month">قيمة عمود «شهر الحساب»</label>
+                  <input type="text" id="cm-account-month" placeholder="مثال: 12">
+                </div>
+                <div class="field" style="display:flex; align-items:flex-end;">
+                  <label class="check-inline"><input type="checkbox" id="cm-apply-fees" checked> تطبيق حسبة الأجور تلقائياً قبل النقل</label>
+                </div>
+              </div>
+
+              <div id="cm-preview-kpis" class="kpi-grid"></div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="btn-cm-preview">معاينة ما سيتم نقله وما سيبقى</button>
+                <button type="button" class="btn btn-gold" id="btn-cm-download-local" disabled>تحميل ملف Excel بالتابين (<code>شهرX</code> + <code>install</code>)</button>
+                <button type="button" class="btn btn-danger" id="btn-cm-execute-live" disabled>تنفيذ إقفال الشهر في Google Sheets الحي</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: 4. QUALITY REPORT ===================== -->
+        <section id="view-quality" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">الخطوة 4 — تقرير تركيب طلبات ما بعد الاعتماد (تقرير الجودة)</h3>
+                <p class="card-subtitle">نفس منطق <code>quality_report_colab.py</code>: فلترة بالتاريخ والشكل (<code>1</code> افتراضياً) وتنظيف العنوان الوطني المختصر</p>
+              </div>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-box" id="box-qual-file">
+                <input type="file" id="qual-excel-file" accept=".xlsx,.xls,.csv">
+                <strong>رفع ملف الإكسيل (أو استخدام البيانات المحمّلة في الحسابات)</strong>
+                <span id="lbl-qual-file">الأعمدة المستخدمة: C (العنوان)، D (الشكل)، E (العدد)، K (التاريخ)</span>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="qual-month">اسم الشهر</label>
+                <input type="text" id="qual-month" placeholder="مثال: ديسمبر">
+              </div>
+              <div class="field">
+                <label for="qual-start">من تاريخ</label>
+                <input type="date" id="qual-start">
+              </div>
+              <div class="field">
+                <label for="qual-end">إلى تاريخ</label>
+                <input type="date" id="qual-end">
+              </div>
+              <div class="field">
+                <label for="qual-design">رقم الشكل المطلوب</label>
+                <input type="text" id="qual-design" value="1">
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-qual-run">إنشاء تقرير الجودة</button>
+              <button type="button" class="btn btn-gold" id="btn-qual-excel" disabled>تحميل Excel</button>
+              <button type="button" class="btn btn-secondary" id="btn-qual-pdf" disabled>طباعة / حفظ PDF رسمي</button>
+            </div>
+          </div>
+
+          <div id="qual-results" class="hidden">
+            <div class="card">
+              <div id="qual-kpis" class="kpi-grid"></div>
+              <div class="table-wrap">
+                <table class="data-table" id="qual-preview-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: 5. DOCUMENTS ===================== -->
+        <section id="view-documents" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">نظام إصدار المستندات الرسمية (Debit_Note)</h3>
+                <p class="card-subtitle">مُدمج بالكامل داخل المنصة — إشعار خصم، إشعار إنذار، مذكرة رسمية، وكشوفات المناديب</p>
+              </div>
+              <a href="documents/index.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">فتح في نافذة مستقلة ↗</a>
+            </div>
+            <div class="pipeline-grid" style="margin-bottom:0;">
+              <a class="step-card" href="documents/debit.html" target="_blank" rel="noopener">
+                <span class="step-num">خصم</span>
+                <h3>إشعار خصم</h3>
+                <p>إصدار ومعاينة وطباعة إشعار خصم برقم تسلسلي تلقائي.</p>
+                <span class="step-meta">فتح ↗</span>
+              </a>
+              <a class="step-card" href="documents/warning.html" target="_blank" rel="noopener">
+                <span class="step-num">إنذار</span>
+                <h3>إشعار إنذار</h3>
+                <p>إصدار ومعاينة وطباعة إشعار إنذار رسمي برقم تسلسلي.</p>
+                <span class="step-meta">فتح ↗</span>
+              </a>
+              <a class="step-card" href="documents/memo.html" target="_blank" rel="noopener">
+                <span class="step-num">خطاب</span>
+                <h3>مذكرة / خطاب رسمي</h3>
+                <p>إصدار المذكرات والخطابات الرسمية بشعار مؤسسة هوية بيتك.</p>
+                <span class="step-meta">فتح ↗</span>
+              </a>
+              <a class="step-card" href="documents/delegate.html" target="_blank" rel="noopener">
+                <span class="step-num">PDF</span>
+                <h3>حساب المناديب والتركيبات</h3>
+                <p>قراءة ملفات Excel عبر 3 أوضاع وتصدير كشوفات PDF مجمّعة في ZIP.</p>
+                <span class="step-meta">فتح ↗</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: SETTINGS & BRIDGE ===================== -->
+        <section id="view-settings" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">إعدادات الربط المباشر مع Google Sheets</h3>
+                <p class="card-subtitle">تُحفظ الإعدادات محلياً في متصفحك فقط (<code>localStorage</code>) ولا تُرفع أبداً إلى GitHub</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="cfg-bridge-url">رابط Web App للجسر (Apps Script Deployment URL)</label>
+                <input type="url" id="cfg-bridge-url" placeholder="https://script.google.com/macros/s/...../exec">
+                <div class="field-hint">اختياري: بدونه تعمل كل الأدوات برفع وتحميل الملفات؛ وعند إضافته تعمل أزرار الكتابة المباشرة وإقفال الشهر لايف!</div>
+              </div>
+              <div class="field">
+                <label for="cfg-secret">رمز الحماية (اختياري — إذا ضبطته في <code>Bridge.gs</code>)</label>
+                <input type="password" id="cfg-secret" placeholder="اتركه فارغاً إذا لم تضعه">
+              </div>
+              <div class="field">
+                <label for="cfg-factory-id">Factory Spreadsheet ID</label>
+                <input type="text" id="cfg-factory-id">
+              </div>
+              <div class="field">
+                <label for="cfg-install-id">Install & Accounts Spreadsheet ID</label>
+                <input type="text" id="cfg-install-id">
+              </div>
+              <div class="field">
+                <label for="cfg-reps-id">Reps Log (INSTALL) Spreadsheet ID</label>
+                <input type="text" id="cfg-reps-id">
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-cfg-save">حفظ الإعدادات</button>
+              <button type="button" class="btn btn-success" id="btn-cfg-test">اختبار الاتصال</button>
+              <button type="button" class="btn btn-secondary" id="btn-cfg-reset">استرجاع الافتراضي</button>
+            </div>
+            <div id="cfg-test-result" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">كود جسر Google Sheets (<code>bridge/Code.gs</code>) — تثبيت مرة واحدة</h3>
+                <p class="card-subtitle">انسخي الكود وضعيه في Apps Script لشيت <code>install هوية بيتك</code> ثم Deploy → Web App (Execute as: Me / Who has access: Anyone)</p>
+              </div>
+              <button type="button" class="btn btn-gold btn-sm" id="btn-copy-bridge">نسخ الكود بالكامل</button>
+            </div>
+            <pre id="bridge-code-preview" class="code-box">جاري تحميل الكود...</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Off-screen stage for PNG/PDF rendering -->
+  <div id="render-stage"></div>
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <!-- App Scripts -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/bridge.js"></script>
+  <script defer src="js/excel-utils.js"></script>
+  <script defer src="js/module-orders.js"></script>
+  <script defer src="js/module-sorting.js"></script>
+  <script defer src="js/module-accounts.js"></script>
+  <script defer src="js/module-quality.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

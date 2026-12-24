@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حساب المناديب والتركيبات | هوية بيتك</title>
+    <link rel="icon" type="image/png" href="noti.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans Arabic', sans-serif; background-color: #f3f4f6; margin: 0; padding: 0; }
+        
+        @media print {
+            body { background-color: white !important; margin: 0 !important; padding: 0 !important; display: block !important; }
+            .no-print { display: none !important; }
+            @page { size: A4 landscape; margin: 0; }
+            .a4-landscape {
+                margin: 0 !important; box-shadow: none !important; border: none !important;
+                width: 297mm !important; height: 209mm !important;
+                page-break-after: avoid !important; page-break-inside: avoid !important; overflow: hidden !important;
+            }
+        }
+
+        /* تثبيت صارم لمقاس الورقة (A4) لمنع أي انقسام لصفحتين */
+        .a4-landscape {
+            width: 297mm; height: 209mm; margin: 20px auto; background: white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1); position: relative; box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .excel-table-wrapper table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 1rem; }
+        .excel-table-wrapper th, .excel-table-wrapper td { border: 1px solid #374151; padding: 6px; text-align: center; }
+        .excel-table-wrapper th { background-color: #1e3a8a !important; color: white !important; font-weight: bold; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center relative">
+
+    <div id="loadingOverlay" class="fixed inset-0 bg-gray-900 bg-opacity-90 z-50 hidden flex-col items-center justify-center text-white backdrop-blur-sm">
+        <svg class="animate-spin h-14 w-14 text-white mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+        <p class="text-2xl font-black mb-2">جاري تحضير وإصدار ملفات الـ PDF...</p>
+        <p class="text-md text-gray-300 font-bold">يرجى عدم إغلاق الصفحة حتى تكتمل العملية بنجاح</p>
+    </div>
+
+    <div class="w-full max-w-5xl bg-white p-6 rounded-xl shadow-lg mb-10 no-print border-t-4 border-blue-900">
+        <div class="flex justify-between items-center mb-6 border-b pb-3">
+            <h2 class="text-2xl font-bold text-gray-800">إعداد حساب المندوب وتقرير اللوحات</h2>
+            <a href="index.html" class="text-sm bg-gray-200 text-gray-700 px-4 py-2 rounded font-bold hover:bg-gray-300 transition">العودة للرئيسية &larr;</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">اسم المندوب (للمعاينة الحالية)</label>
+                <input type="text" id="inputDelName" oninput="updatePreview()" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-900 outline-none" placeholder="مثال: صالح جبران">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">شهر الحساب (يُطبق على الجميع)</label>
+                <input type="text" id="inputDelMonth" oninput="updatePreview()" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-900 outline-none" value="أبريل 2026">
+            </div>
+        </div>
+
+        <!-- أسعار وكميات اللوحات العادية -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div><label class="block text-xs font-bold text-blue-900 mb-1">سعر الفردي (عادي)</label><input type="number" id="inputNormSingleRate" oninput="updatePreview()" class="w-full border p-2 rounded text-center font-bold" value="20"></div>
+            <div><label class="block text-xs font-bold text-blue-900 mb-1">عدد الفردي (عادي)</label><input type="number" id="inputNormSingleCount" oninput="updatePreview()" class="w-full border p-2 rounded text-center font-bold" value="0"></div>
+            <div><label class="block text-xs font-bold text-blue-900 mb-1">سعر المكرر (عادي)</label><input type="number" id="inputNormRepRate" oninput="updatePreview()" class="w-full border p-2 rounded text-center font-bold" value="10"></div>
+            <div><label class="block text-xs font-bold text-blue-900 mb-1">عدد المكرر (عادي)</label><input type="number" id="inputNormRepCount" oninput="updatePreview()" class="w-full border p-2 rounded text-center font-bold" value="0"></div>
+        </div>
+
+        <!-- أسعار وكميات لوحات الإضاءة -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 p-4 bg-amber-50 rounded-lg border border-amber-200">
+            <div><label class="block text-xs font-bold text-amber-900 mb-1">سعر الفردي (إضاءة)</label><input type="number" id="inputLightSingleRate" oninput="updatePreview()" class="w-full border p-2 rounded text-center font-bold" value="25"></div>
+            <div><label class="block text-xs font-bold text-amber-900 mb-1">عدد الفردي (إضاءة)</label><input type="number" id="inputLightSingleCount" oninput="updatePreview()" class="w-full border p-2 rounded text-center font-bold" value="0"></div>
+            <div><label class="block text-xs font-bold text-amber-900 mb-1">سعر المكرر (إضاءة)</label><input type="number" id="inputLightRepRate" oninput="updatePreview()" class="w-full border p-2 rounded text-center font-bold" value="20"></div>
+            <div><label class="block text-xs font-bold text-amber-900 mb-1">عدد المكرر (إضاءة)</label><input type="number" id="inputLightRepCount" oninput="updatePreview()" class="w-full border p-2 rounded text-center font-bold" value="0"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 border-t pt-6">
+            <div class="bg-gray-50 p-4 rounded border border-gray-200">
+                <h3 class="font-bold text-blue-900 mb-2 italic text-sm">1. إرفاق جدول اللوحات (فردي):</h3>
+                <p class="text-[10px] text-gray-500 mb-2">للمعاينة المباشرة وتحويل المربعات لصح.</p>
+                <input type="file" id="inputExcel" accept=".xlsx,.xls,.csv" onchange="handleSingleExcel(event)" class="w-full text-xs border p-2 bg-white rounded cursor-pointer">
+                <button onclick="window.print()" class="w-full mt-3 bg-blue-900 text-white font-bold py-2 rounded text-xs hover:bg-blue-800 shadow">طباعة المندوب الحالي</button>
+            </div>
+
+            <div class="bg-amber-50 p-4 rounded border border-amber-200">
+                <h3 class="font-bold text-amber-900 mb-2 italic text-sm">2. تصدير حسابات مجمعة:</h3>
+                <p class="text-[10px] text-amber-700 mb-2 font-bold">لإصدار الحسابات المادية فقط (ورقة واحدة)</p>
+                <input type="file" id="inputBatchExcel" accept=".xlsx,.xls,.csv" onchange="handleBatchExcel(event)" class="w-full text-xs border p-2 bg-white rounded cursor-pointer">
+                <div id="batchStatus" class="hidden mt-3">
+                    <button onclick="generatePdfsZip('batch')" class="w-full bg-amber-700 text-white px-4 py-2 rounded text-xs font-bold transition shadow-md hover:bg-amber-800">
+                        تحميل المناديب منفردين (PDFs داخل ZIP)
+                    </button>
+                    <p id="batchCountText" class="text-center text-[11px] mt-2 font-bold text-gray-600"></p>
+                </div>
+            </div>
+
+            <div class="bg-green-50 p-4 rounded border border-green-200">
+                <h3 class="font-bold text-green-900 mb-2 italic text-sm">3. فرز تقرير اللوحات (install):</h3>
+                <p class="text-[10px] text-green-700 mb-2 font-bold">بيفصل الـ Done والـ Not Done بعدة صفحات.</p>
+                <input type="file" id="inputInstallExcel" accept=".xlsx,.xls,.csv" onchange="handleInstallExcel(event)" class="w-full text-xs border p-2 bg-white rounded cursor-pointer">
+                <div id="installStatus" class="hidden mt-3">
+                    <button onclick="generatePdfsZip('install')" class="w-full bg-green-700 text-white px-4 py-2 rounded text-xs font-bold transition shadow-md hover:bg-green-800">
+                        تحميل تقارير اللوحات (PDFs داخل ZIP)
+                    </button>
+                    <p id="installCountText" class="text-center text-[11px] mt-2 font-bold text-gray-600"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- منطقة المعاينة المباشرة (والتي تستخدم عند الطباعة اليدوية) -->
+    <div id="printArea" class="a4-landscape bg-white">
+        
+        <img src="logo1.png" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[35%] opacity-[0.05] pointer-events-none z-0" onerror="this.style.display='none'">
+        
+        <!-- المحتوى العلوي -->
+        <div style="padding: 12mm 15mm 0 15mm;" class="relative z-10 w-full">
+            <div class="flex justify-between items-end border-b-2 border-gray-400 pb-2 mb-4">
+                <div class="w-1/3 text-right"><h1 class="text-2xl font-black text-gray-900">هوية بيتك</h1><p class="text-sm text-gray-700 font-bold mt-1">س.ت: 1010460174</p></div>
+                <div class="w-1/3 flex justify-center pb-1"><img src="logo1.png" alt="Logo" class="max-h-14 object-contain" onerror="this.style.display='none'"></div>
+                <div class="w-1/3 text-left" dir="ltr"><h1 class="text-xl font-black text-gray-900 tracking-tight">homeidentity</h1><p class="text-sm text-gray-700 font-bold mt-1">C.R: 1010460174</p></div>
+            </div>
+
+            <div class="flex justify-between items-center border-b-4 border-blue-900 pb-2 mb-4">
+                <div class="w-1/2"><h1 class="text-2xl font-black text-blue-900 mb-1">حساب مندوب</h1><p class="text-sm text-gray-500 font-bold uppercase tracking-widest">Delegate Account</p></div>
+                <div class="text-right bg-blue-50 p-2 rounded-lg border border-blue-100"><p class="text-xs font-bold text-blue-900/60">تاريخ الإصدار:</p><p id="dateDisplay" class="font-bold text-gray-800"></p></div>
+            </div>
+
+            <div class="flex justify-center items-center mb-4 px-4 py-3 bg-gray-100 rounded-lg border border-gray-300 gap-10">
+                <div class="text-lg font-bold"><span class="text-gray-600">اسم المندوب:</span> <span id="outDelName" class="text-blue-900 text-xl font-black mx-2">................</span></div>
+                <div class="text-lg font-bold"><span class="text-gray-600">عن شهر:</span> <span id="outDelMonth" class="text-blue-900 text-xl font-black mx-2">................</span></div>
+            </div>
+
+            <table class="w-full border-collapse border-2 border-black text-center text-sm bg-white shadow-sm">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="border border-black p-2 text-gray-800 w-[12%]">النوع</th>
+                        <th class="border border-black p-2 text-gray-800 w-[12%]">سعر الفردي</th><th class="border border-black p-2 text-gray-800 w-[12%]">ع الفردي</th><th class="border border-black p-2 text-blue-900 w-[14%]">إجمالي الفردي</th>
+                        <th class="border border-black p-2 text-gray-800 w-[12%]">سعر المكرر</th><th class="border border-black p-2 text-gray-800 w-[12%]">ع المكرر</th><th class="border border-black p-2 text-blue-900 w-[14%]">إجمالي المكرر</th>
+                        <th class="border border-black p-2 bg-blue-100 text-blue-900 font-black w-[12%]">الإجمالي</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-blue-50">عادي</td>
+                        <td class="border border-black p-2 font-bold" id="outNormSingleRate">20</td><td class="border border-black p-2 font-bold" id="outNormSingleCount">0</td><td class="border border-black p-2 font-black text-blue-900" id="outNormSingleTotal">0</td>
+                        <td class="border border-black p-2 font-bold" id="outNormRepRate">10</td><td class="border border-black p-2 font-bold" id="outNormRepCount">0</td><td class="border border-black p-2 font-black text-blue-900" id="outNormRepTotal">0</td>
+                        <td class="border border-black p-2 font-black bg-blue-50 text-blue-900" id="outNormGrand">0</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-yellow-50">إضاءة</td>
+                        <td class="border border-black p-2 font-bold" id="outLightSingleRate">25</td><td class="border border-black p-2 font-bold" id="outLightSingleCount">0</td><td class="border border-black p-2 font-black text-yellow-900" id="outLightSingleTotal">0</td>
+                        <td class="border border-black p-2 font-bold" id="outLightRepRate">20</td><td class="border border-black p-2 font-bold" id="outLightRepCount">0</td><td class="border border-black p-2 font-black text-yellow-900" id="outLightRepTotal">0</td>
+                        <td class="border border-black p-2 font-black bg-yellow-50 text-yellow-900" id="outLightGrand">0</td>
+                    </tr>
+                    <tr>
+                        <td colspan="7" class="border border-black p-2 font-black text-lg text-left pl-4 bg-gray-100">الإجمالي الكلي للمندوب</td>
+                        <td class="border border-black p-2 font-black text-xl bg-blue-200 text-blue-900" id="outGrandTotal">0</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <p class="text-[11px] text-red-600 font-bold mt-2 text-left w-full">* ملاحظة: التقرير يشمل تحديث أسعار الإضاءة المعتمدة ابتداءً من 21 / 7 / 2026</p>
+            
+            <div id="excelTableContainer" class="excel-table-wrapper h-[35mm] overflow-hidden mt-1"></div>
+        </div>
+
+        <!-- التوقيعات (مثبتة في الأسفل تماماً) -->
+        <div class="absolute w-full left-0 right-0 px-16 z-20 flex justify-between items-end" style="bottom: 80px; box-sizing: border-box;">
+            <div class="text-center w-48">
+                <div class="border-t-2 border-gray-400 pt-2 relative z-10"><p class="font-bold text-blue-900 text-lg">توقيع المستلم</p><p class="text-[10px] text-gray-500 mt-1">Recipient Signature</p></div>
+            </div>
+            <div class="text-center w-48 relative">
+                <img src="logo2.png" class="mx-auto h-24 w-24 object-contain mix-blend-multiply opacity-90 absolute bottom-12 left-1/2 transform -translate-x-1/2 z-0" onerror="this.style.display='none'">
+                <div class="border-t-2 border-blue-900/40 pt-2 relative z-10"><p class="font-bold text-blue-900 text-lg">الختم الرسمي</p><p class="text-[10px] text-blue-900/50 mt-1">Official Stamp</p></div>
+            </div>
+        </div>
+
+        <!-- الفوتر (مثبت في القاع تماماً) -->
+        <div class="absolute left-0 right-0 w-full flex justify-between items-start text-[11px] font-bold border-t-2 border-gray-400 pt-4 bg-white px-10 z-10" style="bottom: 0; height: 60px;">
+            <div class="text-right leading-tight text-gray-800"><p>المملكة العربية السعودية</p><p>الرياض</p><p>جوال: 0544782301</p></div>
+            <div class="text-left leading-tight text-gray-800" dir="ltr"><p>Saudi Arabia</p><p>Riyadh</p><p>Mobile: 0544782301</p></div>
+        </div>
+    </div>
+
+    <script>
+        let batchData = [];
+        let installData = [];
+        let globalMonth = "أبريل 2026";
+
+        function updatePreview() {
+            const name = document.getElementById('inputDelName').value;
+            globalMonth = document.getElementById('inputDelMonth').value || "أبريل 2026";
+            
+            const nSRate = parseFloat(document.getElementById('inputNormSingleRate').value) || 0;
+            const nSCount = parseFloat(document.getElementById('inputNormSingleCount').value) || 0;
+            const nRRate = parseFloat(document.getElementById('inputNormRepRate').value) || 0;
+            const nRCount = parseFloat(document.getElementById('inputNormRepCount').value) || 0;
+            
+            const lSRate = parseFloat(document.getElementById('inputLightSingleRate').value) || 0;
+            const lSCount = parseFloat(document.getElementById('inputLightSingleCount').value) || 0;
+            const lRRate = parseFloat(document.getElementById('inputLightRepRate').value) || 0;
+            const lRCount = parseFloat(document.getElementById('inputLightRepCount').value) || 0;
+
+            const nSTotal = nSRate * nSCount;
+            const nRTotal = nRRate * nRCount;
+            const lSTotal = lSRate * lSCount;
+            const lRTotal = lRRate * lRCount;
+
+            document.getElementById('outDelName').textContent = name || "................";
+            document.getElementById('outDelMonth').textContent = globalMonth;
+            
+            document.getElementById('outNormSingleRate').textContent = nSRate;
+            document.getElementById('outNormSingleCount').textContent = nSCount;
+            document.getElementById('outNormSingleTotal').textContent = nSTotal;
+            document.getElementById('outNormRepRate').textContent = nRRate;
+            document.getElementById('outNormRepCount').textContent = nRCount;
+            document.getElementById('outNormRepTotal').textContent = nRTotal;
+            document.getElementById('outNormGrand').textContent = nSTotal + nRTotal;
+
+            document.getElementById('outLightSingleRate').textContent = lSRate;
+            document.getElementById('outLightSingleCount').textContent = lSCount;
+            document.getElementById('outLightSingleTotal').textContent = lSTotal;
+            document.getElementById('outLightRepRate').textContent = lRRate;
+            document.getElementById('outLightRepCount').textContent = lRCount;
+            document.getElementById('outLightRepTotal').textContent = lRTotal;
+            document.getElementById('outLightGrand').textContent = lSTotal + lRTotal;
+
+            document.getElementById('outGrandTotal').textContent = nSTotal + nRTotal + lSTotal + lRTotal;
+        }
+
+        function handleSingleExcel(event) {
+            const file = event.target.files[0];
+            const container = document.getElementById('excelTableContainer');
+            if (!file) { container.innerHTML = ''; return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                container.innerHTML = XLSX.utils.sheet_to_html(workbook.Sheets[workbook.SheetNames[0]]);
+                const tds = container.querySelectorAll('td');
+                tds.forEach(td => {
+                    const text = td.innerText.trim().toUpperCase();
+                    if (text === 'TRUE') td.innerHTML = '<input type="checkbox" checked onclick="return false;" class="w-4 h-4 accent-blue-900 cursor-default">';
+                    else if (text === 'FALSE') td.innerHTML = '<input type="checkbox" onclick="return false;" class="w-4 h-4 accent-blue-900 cursor-default">';
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function handleBatchExcel(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const workbook = XLSX.read(e.target.result, {type: 'array'});
+                batchData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+                document.getElementById('batchStatus').classList.remove('hidden');
+                document.getElementById('batchCountText').textContent = `جاهز لإصدار (${batchData.length}) ملف PDF`;
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function handleInstallExcel(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const workbook = XLSX.read(e.target.result, {type: 'array', cellDates: true});
+                installData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], {raw: false});
+                document.getElementById('installStatus').classList.remove('hidden');
+                const persons = new Set(installData.map(r => r['المندوب'] || r.person).filter(Boolean));
+                document.getElementById('installCountText').textContent = `تم العثور على (${persons.size}) مناديب في الملف`;
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function createHtmlForPdf(contentHtml, isMultiPage = false) {
+            const today = new Date().toLocaleDateString('ar-SA');
+            
+            if (!isMultiPage) {
+                // الكود النهائي للورقة الواحدة (مقاس A4 بالملي) وممنوع منعاً باتاً من الانقسام
+                return `
+                <div style="font-family: 'Noto Sans Arabic', Arial, sans-serif; direction: rtl; width: 297mm; height: 209mm; box-sizing: border-box; background-color: #ffffff; position: relative; overflow: hidden; margin: 0; padding: 0;">
+                    
+                    <div style="padding: 12mm 15mm 0 15mm;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #9ca3af; padding-bottom: 10px; margin-bottom: 20px;">
+                            <div style="text-align: right;">
+                                <div style="font-size: 24px; font-weight: 900; color: #111827;">هوية بيتك</div>
+                                <div style="font-size: 14px; font-weight: bold; color: #374151;">س.ت: 1010460174</div>
+                            </div>
+                            <div style="text-align: center;"><img src="logo1.png" style="max-height: 55px;" onerror="this.style.display='none'"></div>
+                            <div style="text-align: left; direction: ltr;">
+                                <div style="font-size: 22px; font-weight: 900; color: #111827;">homeidentity</div>
+                                <div style="font-size: 14px; font-weight: bold; color: #374151;">C.R: 1010460174</div>
+                            </div>
+                        </div>
+                        ${contentHtml}
+                    </div>
+                    
+                    <!-- التوقيعات ثابتة بـ absolute relative to the 209mm height -->
+                    <div style="position: absolute; bottom: 85px; left: 40px; right: 40px; display: flex; justify-content: space-between; align-items: flex-end; box-sizing: border-box; z-index: 20;">
+                        <div style="text-align: center; width: 200px;">
+                            <div style="border-top: 2px solid #9ca3af; padding-top: 10px;">
+                                <div style="font-weight: bold; color: #1e3a8a; font-size: 20px;">توقيع المستلم</div>
+                                <div style="font-size: 12px; color: #6b7280; margin-top: 5px;">Recipient Signature</div>
+                            </div>
+                        </div>
+                        <div style="text-align: center; width: 200px; position: relative;">
+                            <img src="logo2.png" style="height: 100px; object-fit: contain; mix-blend-mode: multiply; opacity: 0.9; margin-bottom: -15px;" onerror="this.style.display='none'">
+                            <div style="border-top: 2px solid rgba(30,58,138,0.4); padding-top: 10px; position: relative; z-index: 10;">
+                                <div style="font-weight: bold; color: #1e3a8a; font-size: 20px;">الختم الرسمي</div>
+                                <div style="font-size: 12px; color: rgba(30,58,138,0.5); margin-top: 5px;">Official Stamp</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الفوتر ثابت أسفل الورقة بالضبط -->
+                    <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 60px; display: flex; justify-content: space-between; align-items: flex-start; font-size: 11px; font-weight: bold; border-top: 2px solid #9ca3af; padding-top: 15px; padding-left: 40px; padding-right: 40px; box-sizing: border-box; background: white; z-index: 10;">
+                        <div style="text-align: right; line-height: 1.5; color: #1f2937;"><div>المملكة العربية السعودية</div><div>الرياض</div><div>جوال: 0544782301</div></div>
+                        <div style="text-align: left; line-height: 1.5; color: #1f2937;" dir="ltr"><div>Saudi Arabia</div><div>Riyadh</div><div>Mobile: 0544782301</div></div>
+                    </div>
+                </div>`;
+            } else {
+                return `
+                <div style="font-family: 'Noto Sans Arabic', Arial, sans-serif; direction: rtl; padding: 20px 30px; background-color: #ffffff;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #9ca3af; padding-bottom: 10px; margin-bottom: 20px;">
+                        <div style="text-align: right;">
+                            <div style="font-size: 24px; font-weight: 900; color: #111827;">هوية بيتك</div>
+                            <div style="font-size: 14px; font-weight: bold; color: #374151;">س.ت: 1010460174</div>
+                        </div>
+                        <div style="text-align: center;"><img src="logo1.png" style="max-height: 55px;" onerror="this.style.display='none'"></div>
+                        <div style="text-align: left; direction: ltr;">
+                            <div style="font-size: 22px; font-weight: 900; color: #111827;">homeidentity</div>
+                            <div style="font-size: 14px; font-weight: bold; color: #374151;">C.R: 1010460174</div>
+                        </div>
+                    </div>
+                    ${contentHtml}
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 50px; padding: 0 20px; page-break-inside: avoid;">
+                        <div style="text-align: center; width: 220px;">
+                            <div style="border-top: 2px solid #9ca3af; padding-top: 10px;">
+                                <div style="font-weight: bold; color: #1e3a8a; font-size: 20px;">توقيع المستلم</div>
+                                <div style="font-size: 12px; color: #6b7280; margin-top: 5px;">Recipient Signature</div>
+                            </div>
+                        </div>
+                        <div style="text-align: center; width: 220px; position: relative;">
+                            <img src="logo2.png" style="height: 110px; object-fit: contain; mix-blend-mode: multiply; opacity: 0.9; margin-bottom: -20px;" onerror="this.style.display='none'">
+                            <div style="border-top: 2px solid rgba(30,58,138,0.4); padding-top: 10px; position: relative; z-index: 10;">
+                                <div style="font-weight: bold; color: #1e3a8a; font-size: 20px;">الختم الرسمي</div>
+                                <div style="font-size: 12px; color: rgba(30,58,138,0.5); margin-top: 5px;">Official Stamp</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 50px; font-size: 11px; font-weight: bold; border-top: 2px solid #9ca3af; padding-top: 20px; padding-left: 20px; padding-right: 20px; page-break-inside: avoid;">
+                        <div style="text-align: right; line-height: 1.5; color: #1f2937;"><div>المملكة العربية السعودية</div><div>الرياض</div><div>جوال: 0544782301</div></div>
+                        <div style="text-align: left; line-height: 1.5; color: #1f2937;" dir="ltr"><div>Saudi Arabia</div><div>Riyadh</div><div>Mobile: 0544782301</div></div>
+                    </div>
+                </div>`;
+            }
+        }
+
+        async function generatePdfsZip(type) {
+            const dataToProcess = type === 'batch' ? batchData : installData;
+            if(dataToProcess.length === 0) return;
+
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            const zip = new JSZip();
+
+            if (type === 'batch') {
+                for (let i = 0; i < batchData.length; i++) {
+                    const d = batchData[i];
+                    const name = d['Delegate Name'] || d['اسم المندوب'] || d['الاسم'] || `مندوب_${i}`;
+                    
+                    if (name === 'الإجمالي الكلي' || name === 'Grand Total') {
+                        continue;
+                    }
+                    
+                    const nSRate = d['Normal Single Price'] || 20;
+                    const nSCount = d['Normal_Single_Count'] || d['ع الفردي'] || 0;
+                    const nRRate = d['Normal Repeated Price'] || 10;
+                    const nRCount = d['Normal_Repeated_Count'] || d['ع المكرر'] || 0;
+                    const nSTotal = d['Normal Single Total'] || (nSRate * nSCount);
+                    const nRTotal = d['Normal Repeated Total'] || (nRRate * nRCount);
+
+                    const lSRate = d['Lighting Single Price'] || 25;
+                    const lSCount = d['Lighting_Single_Count'] || 0;
+                    const lRRate = d['Lighting Repeated Price'] || 20;
+                    const lRCount = d['Lighting_Repeated_Count'] || 0;
+                    const lSTotal = d['Lighting Single Total'] || (lSRate * lSCount);
+                    const lRTotal = d['Lighting Repeated Total'] || (lRRate * lRCount);
+
+                    const grand = d['Grand Total'] || (nSTotal + nRTotal + lSTotal + lRTotal);
+                    const today = new Date().toLocaleDateString('ar-SA');
+
+                    const content = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 30px; margin-top: 20px;">
+                            <div><div style="font-size: 28px; font-weight: 900; color: #1e3a8a;">حساب مندوب</div><div style="font-size: 14px; color: #6b7280; font-weight: bold;">Delegate Account</div></div>
+                            <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 8px 20px; border-radius: 8px; text-align: right;"><div style="font-size: 12px; color: #1e40af; font-weight: bold;">تاريخ الإصدار:</div><div style="font-weight: 900; font-size: 16px;">${today}</div></div>
+                        </div>
+                        <div style="display: flex; justify-content: center; gap: 40px; background: #f3f4f6; padding: 15px; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 30px;">
+                            <div style="font-size: 20px; font-weight: bold;">اسم المندوب: <span style="color:#1e3a8a; font-weight:900;">${name}</span></div>
+                            <div style="font-size: 20px; font-weight: bold;">عن شهر: <span style="color:#1e3a8a; font-weight:900;">${globalMonth}</span></div>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 16px;">
+                            <tr style="background:#e5e7eb;">
+                                <th style="border:2px solid black; padding:12px; color:#1e3a8a; width: 12%;">النوع</th>
+                                <th style="border:2px solid black; padding:12px; color:#1e3a8a; width: 12%;">سعر الفردي</th><th style="border:2px solid black; padding:12px; color:#1e3a8a; width: 12%;">ع الفردي</th><th style="border:2px solid black; padding:12px; color:#1e3a8a; width: 14%;">إجمالي الفردي</th>
+                                <th style="border:2px solid black; padding:12px; color:#1e3a8a; width: 12%;">سعر المكرر</th><th style="border:2px solid black; padding:12px; color:#1e3a8a; width: 12%;">ع المكرر</th><th style="border:2px solid black; padding:12px; color:#1e3a8a; width: 14%;">إجمالي المكرر</th>
+                                <th style="border:2px solid black; padding:12px; background:#dbeafe; color:#1e3a8a; width: 12%;">الإجمالي</th>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td style="border:2px solid black; padding:12px; background:#eff6ff;">عادي</td>
+                                <td style="border:2px solid black; padding:12px;">${nSRate}</td><td style="border:2px solid black; padding:12px;">${nSCount}</td><td style="border:2px solid black; padding:12px;">${nSTotal}</td>
+                                <td style="border:2px solid black; padding:12px;">${nRRate}</td><td style="border:2px solid black; padding:12px;">${nRCount}</td><td style="border:2px solid black; padding:12px;">${nRTotal}</td>
+                                <td style="border:2px solid black; padding:12px; background:#eff6ff; color:#1e3a8a; font-weight:900;">${nSTotal + nRTotal}</td>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td style="border:2px solid black; padding:12px; background:#fffbeb;">إضاءة</td>
+                                <td style="border:2px solid black; padding:12px;">${lSRate}</td><td style="border:2px solid black; padding:12px;">${lSCount}</td><td style="border:2px solid black; padding:12px;">${lSTotal}</td>
+                                <td style="border:2px solid black; padding:12px;">${lRRate}</td><td style="border:2px solid black; padding:12px;">${lRCount}</td><td style="border:2px solid black; padding:12px;">${lRTotal}</td>
+                                <td style="border:2px solid black; padding:12px; background:#fffbeb; color:#b45309; font-weight:900;">${lSTotal + lRTotal}</td>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td colspan="7" style="border:2px solid black; padding:12px; text-align: left; background:#f3f4f6; font-size:18px;">الإجمالي الكلي للمندوب</td>
+                                <td style="border:2px solid black; padding:12px; background:#bfdbfe; font-size:22px; color:#1e3a8a; font-weight:900;">${grand}</td>
+                            </tr>
+                        </table>
+                        <div style="font-size: 13px; color: #dc2626; font-weight: bold; margin-top: 15px; text-align: right;">
+                            * ملاحظة: التقرير يشمل تحديث أسعار الإضاءة المعتمدة ابتداءً من 21 / 7 / 2026
+                        </div>
+                    `;
+                    const pdfBlob = await generatePdfBlob(createHtmlForPdf(content, false), `${name}_${globalMonth}.pdf`, false);
+                    zip.file(`${name} - ${globalMonth}.pdf`, pdfBlob);
+                }
+            } 
+            else if (type === 'install') {
+                const grouped = {};
+                installData.forEach(row => {
+                    const p = row['المندوب'] || row.person || "غير محدد";
+                    if (!grouped[p]) grouped[p] = [];
+                    grouped[p].push(row);
+                });
+
+                for (const personName of Object.keys(grouped)) {
+                    const rows = grouped[personName];
+                    const doneRows = rows.filter(r => String(r['done'] || '').trim().toUpperCase() === 'TRUE');
+                    const notDoneRows = rows.filter(r => String(r['done'] || '').trim().toUpperCase() !== 'TRUE');
+                    
+                    let nSCount = 0, nRCount = 0, lSCount = 0, lRCount = 0;
+
+                    doneRows.forEach(r => {
+                        const cost = parseFloat(r['التكلفة'] || r.cost || 0);
+                        const pCol = r['P'] || r['is_lighting'] || r['اضاءة'];
+                        const isLight = String(pCol).trim().toUpperCase() === 'TRUE' || pCol === 1 || pCol === true;
+
+                        if (isLight) {
+                            if (cost >= 25 && (cost - 25) % 20 === 0) {
+                                lSCount++;
+                                lRCount += (cost - 25) / 20;
+                            } else if (cost > 0 && cost % 20 === 0) {
+                                lRCount += cost / 20;
+                            }
+                        } else {
+                            if (cost == 10) nRCount++;
+                            else if (cost >= 20) { nSCount++; nRCount += (cost - 20) / 10; }
+                        }
+                    });
+
+                    const nST = nSCount * 20;
+                    const nRT = nRCount * 10;
+                    const lST = lSCount * 25;
+                    const lRT = lRCount * 20;
+                    const grandTotal = nST + nRT + lST + lRT;
+
+                    const renderTable = (dataArr, title, colorCode) => {
+                        if(dataArr.length === 0) return '';
+                        let trs = dataArr.map(r => {
+                            const isDone = String(r['done'] || '').trim().toUpperCase() === 'TRUE';
+                            const isL = String(r['P'] || r['is_lighting'] || r['اضاءة']).trim().toUpperCase() === 'TRUE';
+                            const checkboxHtml = isDone ? '<input type="checkbox" checked onclick="return false;" style="accent-color: #1e3a8a;">' : '<input type="checkbox" onclick="return false;">';
+                            const lightBadge = isL ? '<span style="background:#fef3c7; color:#92400e; padding:2px 4px; border-radius:4px; font-size:9px; font-weight:bold;">إضاءة</span>' : '';
+
+                            return `
+                            <tr>
+                                <td style="border:1px solid #1f2937; padding:4px;">${r['رقم الطلب'] || r.order_number || ''} ${lightBadge}</td>
+                                <td style="border:1px solid #1f2937; padding:4px;">${r['العنوان'] || r.address || ''}</td>
+                                <td style="border:1px solid #1f2937; padding:4px;">${r['التصميم'] || r.design || ''}</td>
+                                <td style="border:1px solid #1f2937; padding:4px;">${r['العدد'] || r.count || ''}</td>
+                                <td style="border:1px solid #1f2937; padding:4px;">${r['النوع'] || r.type || ''}</td>
+                                <td style="border:1px solid #1f2937; padding:4px;">${r['المركب'] || r.installer || ''}</td>
+                                <td style="border:1px solid #1f2937; padding:4px;">${r['رقم الطلب 2'] || r.n_order || ''}</td>
+                                <td style="border:1px solid #1f2937; padding:4px;">${r['تاريخ التوزيع'] || r.data_of_dis || ''}</td>
+                                <td style="border:1px solid #1f2937; padding:4px; text-align:center;">${checkboxHtml}</td>
+                                <td style="border:1px solid #1f2937; padding:4px;">${r['تاريخ التركيب'] || r.data_of_install || ''}</td>
+                                <td style="border:1px solid #1f2937; padding:4px;">${r['المندوب'] || r.person || ''}</td>
+                            </tr>`;
+                        }).join('');
+
+                        return `
+                        <h3 style="color: ${colorCode}; font-size: 16px; font-weight: 900; margin: 15px 0 10px 0;">${title}</h3>
+                        <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 11px; margin-bottom: 20px; page-break-inside: auto;">
+                            <thead style="display: table-header-group;">
+                                <tr style="background-color: #1e3a8a; color: white;">
+                                    <th style="border:1px solid #1f2937; padding:5px;">رقم الطلب</th>
+                                    <th style="border:1px solid #1f2937; padding:5px;">العنوان</th>
+                                    <th style="border:1px solid #1f2937; padding:5px;">التصميم</th>
+                                    <th style="border:1px solid #1f2937; padding:5px;">العدد</th>
+                                    <th style="border:1px solid #1f2937; padding:5px;">النوع</th>
+                                    <th style="border:1px solid #1f2937; padding:5px;">المركب</th>
+                                    <th style="border:1px solid #1f2937; padding:5px;">رقم الطلب 2</th>
+                                    <th style="border:1px solid #1f2937; padding:5px;">تاريخ التوزيع</th>
+                                    <th style="border:1px solid #1f2937; padding:5px;">done</th>
+                                    <th style="border:1px solid #1f2937; padding:5px;">تاريخ التركيب</th>
+                                    <th style="border:1px solid #1f2937; padding:5px;">المندوب</th>
+                                </tr>
+                            </thead>
+                            <tbody>${trs}</tbody>
+                        </table>`;
+                    };
+
+                    const today = new Date().toLocaleDateString('ar-SA');
+                    const content = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 20px; margin-top: 20px;">
+                            <div><div style="font-size: 26px; font-weight: 900; color: #1e3a8a;">تقرير اللوحات والتركيبات</div><div style="font-size: 14px; color: #6b7280; font-weight: bold;">Installation Report</div></div>
+                            <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 8px 20px; border-radius: 8px; text-align: right;"><div style="font-size: 12px; color: #1e40af; font-weight: bold;">تاريخ التصدير:</div><div style="font-weight: 900; font-size: 16px;">${today}</div></div>
+                        </div>
+                        <div style="display: flex; justify-content: center; gap: 40px; background: #f3f4f6; padding: 15px; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 20px;">
+                            <div style="font-size: 20px; font-weight: bold;">اسم المندوب: <span style="color:#1e3a8a; font-weight:900;">${personName}</span></div>
+                            <div style="font-size: 20px; font-weight: bold;">عن شهر: <span style="color:#1e3a8a; font-weight:900;">${globalMonth}</span></div>
+                        </div>
+                        
+                        ${renderTable(doneRows, '• لوحات تم تسليمها (Done):', 'green')}
+                        ${renderTable(notDoneRows, '• نواقص لم يتم تركيبها:', '#dc2626')}
+
+                        <h3 style="color: #1e3a8a; font-size: 16px; font-weight: 900; margin: 30px 0 10px 0; page-break-inside: avoid;">• ملخص الحساب (عن التسليمات المنفذة فقط):</h3>
+                        <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 13px; page-break-inside: avoid;">
+                            <tr style="background:#e0f2fe; color: #1e3a8a;">
+                                <th style="border:2px solid black; padding:8px; width: 12%;">النوع</th>
+                                <th style="border:2px solid black; padding:8px; width: 12%;">سعر الفردي</th><th style="border:2px solid black; padding:8px; width: 12%;">ع الفردي</th><th style="border:2px solid black; padding:8px; width: 14%;">حساب الفردي</th>
+                                <th style="border:2px solid black; padding:8px; width: 12%;">سعر المكرر</th><th style="border:2px solid black; padding:8px; width: 12%;">ع المكرر</th><th style="border:2px solid black; padding:8px; width: 14%;">حساب المكرر</th>
+                                <th style="border:2px solid black; padding:8px; background:#1e3a8a; color:white; width: 12%;">الإجمالي</th>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td style="border:2px solid black; padding:8px; background:#eff6ff;">عادي</td>
+                                <td style="border:2px solid black; padding:8px;">20</td><td style="border:2px solid black; padding:8px;">${nSCount}</td><td style="border:2px solid black; padding:8px;">${nST}</td>
+                                <td style="border:2px solid black; padding:8px;">10</td><td style="border:2px solid black; padding:8px;">${nRCount}</td><td style="border:2px solid black; padding:8px;">${nRT}</td>
+                                <td style="border:2px solid black; padding:8px; background:#eff6ff; color:#1e3a8a; font-weight:900;">${nST + nRT}</td>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td style="border:2px solid black; padding:8px; background:#fffbeb;">إضاءة</td>
+                                <td style="border:2px solid black; padding:8px;">25</td><td style="border:2px solid black; padding:8px;">${lSCount}</td><td style="border:2px solid black; padding:8px;">${lST}</td>
+                                <td style="border:2px solid black; padding:8px;">20</td><td style="border:2px solid black; padding:8px;">${lRCount}</td><td style="border:2px solid black; padding:8px;">${lRT}</td>
+                                <td style="border:2px solid black; padding:8px; background:#fffbeb; color:#b45309; font-weight:900;">${lST + lRT}</td>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td colspan="7" style="border:2px solid black; padding:8px; text-align: left; background:#f3f4f6;">الإجمالي الكلي</td>
+                                <td style="border:2px solid black; padding:8px; background:#1e3a8a; font-size:16px; color:white; font-weight:900;">${grandTotal} ر.س</td>
+                            </tr>
+                        </table>
+                        <div style="font-size: 12px; color: #dc2626; font-weight: bold; margin-top: 10px; text-align: right; page-break-inside: avoid;">
+                            * ملاحظة: التقرير يشمل تحديث أسعار الإضاءة المعتمدة ابتداءً من 21 / 7 / 2026
+                        </div>
+                    `;
+                    const pdfBlob = await generatePdfBlob(createHtmlForPdf(content, true), `${personName}_${globalMonth}_تقرير_اللوحات.pdf`, true);
+                    zip.file(`${personName} - ${globalMonth} - تقرير اللوحات.pdf`, pdfBlob);
+                }
+            }
+
+            const zipBlob = await zip.generateAsync({
+                type: "blob",
+                compression: "DEFLATE",
+                compressionOptions: { level: 9 }
+            });
+            
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(zipBlob);
+            link.download = type === 'batch' ? `حسابات_المناديب_${globalMonth}.zip` : `تقارير_اللوحات_${globalMonth}.zip`;
+            link.click();
+            
+            document.getElementById('loadingOverlay').style.display = 'none';
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        function generatePdfBlob(htmlString, filename, isMultiPage) {
+            return new Promise((resolve) => {
+                const opt = {
+                    // الميزة هنا: لو هي ورقة واحدة (حساب مجمع) الهوامش بتكون 0 عشان ميعملش صفحة جديدة
+                    margin:       isMultiPage ? [10, 10, 20, 10] : 0, 
+                    filename:     filename,
+                    image:        { type: 'jpeg', quality: 1 },
+                    html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, 
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                };
+
+                // تفعيل خيار فواصل الصفحات فقط لو كان التقرير مدمج (Install) ومش ورقة واحدة
+                if (isMultiPage) {
+                    opt.pagebreak = { mode: ['avoid-all', 'css', 'legacy'] };
+                }
+
+                html2pdf().set(opt).from(htmlString).output('blob').then(function(blob) {
+                    resolve(blob);
+                });
+            });
+        }
+
+        window.onload = function() {
+            document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('ar-SA');
+            updatePreview();
+        };
+    </script>
+</body>
+</html>
