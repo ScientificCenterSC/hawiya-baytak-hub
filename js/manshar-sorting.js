@@ -27,6 +27,7 @@ HB.MansharSorting = {
       try {
         const wb = await HB.readSpreadsheetFile(file);
         const obj = HB.matrixToObjects(HB.sheetToMatrix(wb.Sheets[wb.SheetNames[0]]));
+        this.state.allInputHeaders = obj.headers;
         this.state.allInputRows = obj.rows;
         this.populateBatchFilter(obj.rows);
         HB.toast(`تم تحميل ${obj.rows.length} صف من الملف "${file.name}".`, 'success');
@@ -37,6 +38,7 @@ HB.MansharSorting = {
 
     HB.bindSelectWithCustom('ms-sort-sheet-name', 'ms-sort-sheet-custom');
     document.getElementById('ms-sort-batch-filter').addEventListener('change', () => this.applyBatchFilter());
+    document.getElementById('btn-ms-sort-export-batch').addEventListener('click', () => this.exportFilteredBatch());
 
     document.getElementById('btn-ms-sort-load-tabs').addEventListener('click', () => this.loadAllDataTabs(true));
     document.getElementById('btn-ms-sort-fetch-sheet').addEventListener('click', () => this.fetchAllDataSheet());
@@ -72,6 +74,7 @@ HB.MansharSorting = {
         const cnt = rows.filter(r => String(r['n_order'] || '').trim() === b).length;
         return `<option value="${HB.escapeHtml(b)}">دفعة ${HB.escapeHtml(b)} (${cnt} صف)</option>`;
       }).join('');
+    document.getElementById('btn-ms-sort-export-batch').disabled = !rows.length;
     this.applyBatchFilter();
   },
 
@@ -82,6 +85,28 @@ HB.MansharSorting = {
     } else {
       this.state.inputRows = this.state.allInputRows.filter(r => String(r['n_order'] || '').trim() === val);
     }
+  },
+
+  async exportFilteredBatch() {
+    if (!this.state.inputRows.length) {
+      HB.toast('اجلبي بيانات من all data أو ارفعي ملفاً أولاً.', 'warning');
+      return;
+    }
+    const selVal = document.getElementById('ms-sort-batch-filter').value;
+    const label = selVal === '__all__' ? 'All' : selVal.replace(/[\\/*?:"<>|]/g, '-');
+    const hdrs = this.state.allInputHeaders && this.state.allInputHeaders.length
+      ? this.state.allInputHeaders
+      : Object.keys(this.state.inputRows[0]).filter(k => !k.startsWith('__'));
+    const rows = this.state.inputRows.map(r => hdrs.map(h => r[h] ?? ''));
+    const blob = await HB.buildGenericStyledWorkbook([{
+      name: `Filtered_${label}`.slice(0, 31),
+      headerColor: '#3D2314',
+      headers: hdrs,
+      textCols: [2, 9],
+      rows
+    }]);
+    HB.downloadBlob(blob, `Filtered_${label}.xlsx`);
+    HB.toast(`تم تحميل Filtered_${label}.xlsx (${rows.length} صف) مباشرة بدون ملفات مؤقتة ✅`, 'success');
   },
 
   async loadAllDataTabs(showFeedback = true) {
@@ -100,6 +125,7 @@ HB.MansharSorting = {
     try {
       const data = await HB.Bridge.readSheet('mansharAllData', sheetName);
       const obj = HB.matrixToObjects([data.headers, ...data.rows]);
+      this.state.allInputHeaders = obj.headers;
       this.state.allInputRows = obj.rows;
       this.populateBatchFilter(obj.rows);
       document.getElementById('lbl-ms-sort-file').textContent = `✓ تم الجلب لايف من all data → "${sheetName}" (${obj.rows.length} صف)`;

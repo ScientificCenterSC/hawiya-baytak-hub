@@ -956,10 +956,13 @@
                 <button type="button" class="btn btn-primary" id="btn-ms-sort-fetch-sheet" style="width:100%;">جلب بيانات التاب من all data</button>
               </div>
               <div class="field">
-                <label for="ms-sort-batch-filter">تصفية الدفعة (<code>n_order</code>)</label>
-                <select id="ms-sort-batch-filter">
-                  <option value="__all__">كل الصفوف</option>
-                </select>
+                <label for="ms-sort-batch-filter">تصفية الدفعة (عمود G — <code>n_order</code>)</label>
+                <div style="display:flex; gap:8px;">
+                  <select id="ms-sort-batch-filter">
+                    <option value="__all__">كل الصفوف</option>
+                  </select>
+                  <button type="button" class="btn btn-gold btn-sm" id="btn-ms-sort-export-batch" disabled title="تحميل إكسيل الدفعة المختارة مباشرة">تحميل Filtered Excel</button>
+                </div>
               </div>
             </div>
 
