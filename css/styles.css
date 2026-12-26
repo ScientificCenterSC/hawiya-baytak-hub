@@ -1196,3 +1196,32 @@ body.theme-manshar .hero-card {
   border-left: 2px solid #CC0000 !important;
 }
 
+.rate-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+}
+
+.rate-val {
+  font-weight: 800;
+  color: var(--navy);
+  min-width: 34px;
+  text-align: center;
+}
+
+.rate-bar-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--navy-soft);
+  overflow: hidden;
+}
+
+.rate-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--navy) 100%);
+}
+
+

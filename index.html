@@ -64,10 +64,14 @@
             <span class="nav-num">4</span>
             <span>تقرير الجودة</span>
           </button>
+          <button class="nav-btn" data-view="daily-rate" id="nav-daily-rate">
+            <span class="nav-num">5</span>
+            <span>معدل التركيب اليومي</span>
+          </button>
 
           <div class="nav-section-label">أدوات مساعدة</div>
           <button class="nav-btn" data-view="documents" id="nav-documents">
-            <span class="nav-num">5</span>
+            <span class="nav-num">6</span>
             <span>إصدار المستندات</span>
           </button>
         </div>
@@ -96,10 +100,14 @@
             <span class="nav-num">4</span>
             <span>مراجعة_المالية (الخصومات)</span>
           </button>
+          <button class="nav-btn" data-view="manshar-daily-rate" id="nav-manshar-daily-rate">
+            <span class="nav-num">5</span>
+            <span>معدل التركيب اليومي</span>
+          </button>
 
           <div class="nav-section-label">أدوات منشر</div>
           <button class="nav-btn" data-view="manshar-documents" id="nav-manshar-documents">
-            <span class="nav-num">5</span>
+            <span class="nav-num">6</span>
             <span>مستندات منشر (debits)</span>
           </button>
         </div>
@@ -627,6 +635,105 @@
           </div>
         </section>
 
+        <!-- ===================== VIEW: HAWIYA DAILY RATE ===================== -->
+        <section id="view-daily-rate" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">معدل التركيب اليومي لكل مندوب — هوية بيتك</h3>
+                <p class="card-subtitle">مرتبط لايف بشيت <code>install هوية بيتك</code> — احسبي معدل كل مندوب، أعلى يوم، والمصفوفة اليومية (التاريخ × المناديب)</p>
+              </div>
+              <a href="https://docs.google.com/spreadsheets/d/1JlEVifmJnsiDvieYlsfgJKO9nDJRq5CXjhBgRXFZRBM/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">فتح شيت الحسابات ↗</a>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="hb-rate-sheet-name">تاب شيت <code>install هوية بيتك</code></label>
+                <div style="display:flex; gap:8px;">
+                  <select id="hb-rate-sheet-name">
+                    <option value="install" selected>install (النشط)</option>
+                    <option value="شهر11">شهر11</option>
+                    <option value="شهر10">شهر10</option>
+                    <option value="شهر9">شهر9</option>
+                    <option value="شهر8">شهر8</option>
+                    <option value="Sheet8">Sheet8 (يوليو)</option>
+                    <option value="__custom__">+ تاب آخر...</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="hb-rate-load-tabs">تحديث القائمة</button>
+                </div>
+                <input type="text" id="hb-rate-sheet-custom" class="hidden" style="margin-top:8px;" placeholder="اسم التاب">
+              </div>
+              <div class="field">
+                <label for="hb-rate-metric">طريقة الحساب</label>
+                <select id="hb-rate-metric">
+                  <option value="units" selected>عدد اللوحات (amount / count)</option>
+                  <option value="orders">عدد الطلبات الفريدة (order_number)</option>
+                  <option value="rows">عدد الصفوف</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="hb-rate-rep-filter">فلتر المندوب</label>
+                <select id="hb-rate-rep-filter">
+                  <option value="__all__">كل المناديب</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="hb-rate-start">من تاريخ (اختياري)</label>
+                <input type="date" id="hb-rate-start">
+              </div>
+              <div class="field">
+                <label for="hb-rate-end">إلى تاريخ (اختياري)</label>
+                <input type="date" id="hb-rate-end">
+              </div>
+              <div class="field" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn btn-primary" id="hb-rate-fetch" style="width:100%;">جلب التاب وحساب المعدل اليومي</button>
+              </div>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-box" id="box-hb-rate-file">
+                <input type="file" id="hb-rate-excel-file" accept=".xlsx,.xls,.csv">
+                <strong>أو رفع ملف Excel / CSV بدلاً من الشيت الحي</strong>
+                <span id="lbl-hb-rate-file">يدعم أعمدة done و data_of_install و person و amount</span>
+              </div>
+            </div>
+
+            <div id="hb-rate-loading" class="loading-bar"><span class="spinner"></span><span id="hb-rate-loading-text">جاري الحساب...</span></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-gold" id="hb-rate-excel" disabled>تحميل Excel (مصفوفة + ملخص)</button>
+              <button type="button" class="btn btn-secondary" id="hb-rate-pdf" disabled>طباعة / حفظ PDF رسمي</button>
+              <button type="button" class="btn btn-success" id="hb-rate-push" disabled>حفظ تاب «معدل التركيب اليومي» في الشيت</button>
+            </div>
+          </div>
+
+          <div id="hb-rate-results" class="hidden">
+            <div class="card">
+              <div id="hb-rate-meta"></div>
+              <div id="hb-rate-kpis" class="kpi-grid"></div>
+
+              <h4 style="margin:18px 0 8px; color:var(--navy);">ملخص معدل كل مندوب (مرتّب من الأعلى للأدنى)</h4>
+              <div class="table-wrap" style="margin-bottom:22px;">
+                <table class="data-table" id="hb-rate-summary-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <h4 style="margin:18px 0 8px; color:var(--navy);">المصفوفة اليومية (التاريخ × المناديب + إجمالي اليوم)</h4>
+              <div class="table-wrap">
+                <table class="data-table" id="hb-rate-matrix-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- ===================== VIEW: 5. DOCUMENTS ===================== -->
         <section id="view-documents" class="view-panel">
           <div class="card" style="padding: 16px 20px 20px;">
@@ -1073,6 +1180,105 @@
           </div>
         </section>
 
+        <!-- ===================== VIEW: MANSHAR DAILY RATE ===================== -->
+        <section id="view-manshar-daily-rate" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">معدل التركيب اليومي لكل مندوب — منشر</h3>
+                <p class="card-subtitle">مرتبط لايف بشيت <code>dis</code> — احسبي معدل كل مندوب، أعلى يوم، والمصفوفة اليومية (التاريخ × المناديب)</p>
+              </div>
+              <a href="https://docs.google.com/spreadsheets/d/15hbK2BOumyrd_1ZvI0Bew8q2gAR3fpVOHgC0rcisNrE/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">فتح شيت dis ↗</a>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="ms-rate-sheet-name">تاب شيت <code>dis</code></label>
+                <div style="display:flex; gap:8px;">
+                  <select id="ms-rate-sheet-name">
+                    <option value="Sheet1" selected>Sheet1 (النشط)</option>
+                    <option value="شهر11">شهر11</option>
+                    <option value="شهر10">شهر10</option>
+                    <option value="شهر9">شهر9</option>
+                    <option value="شهر8">شهر8</option>
+                    <option value="شهر7">شهر7</option>
+                    <option value="__custom__">+ تاب آخر...</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="ms-rate-load-tabs">تحديث القائمة</button>
+                </div>
+                <input type="text" id="ms-rate-sheet-custom" class="hidden" style="margin-top:8px;" placeholder="اسم التاب">
+              </div>
+              <div class="field">
+                <label for="ms-rate-metric">طريقة الحساب</label>
+                <select id="ms-rate-metric">
+                  <option value="units" selected>عدد المناشر (amount / count)</option>
+                  <option value="orders">عدد الطلبات الفريدة (order_number)</option>
+                  <option value="rows">عدد الصفوف</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ms-rate-rep-filter">فلتر المندوب</label>
+                <select id="ms-rate-rep-filter">
+                  <option value="__all__">كل المناديب</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="ms-rate-start">من تاريخ (اختياري)</label>
+                <input type="date" id="ms-rate-start">
+              </div>
+              <div class="field">
+                <label for="ms-rate-end">إلى تاريخ (اختياري)</label>
+                <input type="date" id="ms-rate-end">
+              </div>
+              <div class="field" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn btn-primary" id="ms-rate-fetch" style="width:100%;">جلب التاب وحساب المعدل اليومي</button>
+              </div>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-box" id="box-ms-rate-file">
+                <input type="file" id="ms-rate-excel-file" accept=".xlsx,.xls,.csv">
+                <strong>أو رفع ملف Excel / CSV بدلاً من شيت dis</strong>
+                <span id="lbl-ms-rate-file">يدعم أعمدة done و data_of_install و person و amount</span>
+              </div>
+            </div>
+
+            <div id="ms-rate-loading" class="loading-bar"><span class="spinner"></span><span id="ms-rate-loading-text">جاري الحساب...</span></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-gold" id="ms-rate-excel" disabled>تحميل Excel (مصفوفة + ملخص)</button>
+              <button type="button" class="btn btn-secondary" id="ms-rate-pdf" disabled>طباعة / حفظ PDF رسمي</button>
+              <button type="button" class="btn btn-success" id="ms-rate-push" disabled>حفظ تاب «معدل التركيب اليومي» في الشيت</button>
+            </div>
+          </div>
+
+          <div id="ms-rate-results" class="hidden">
+            <div class="card">
+              <div id="ms-rate-meta"></div>
+              <div id="ms-rate-kpis" class="kpi-grid"></div>
+
+              <h4 style="margin:18px 0 8px; color:var(--navy);">ملخص معدل كل مندوب (مرتّب من الأعلى للأدنى)</h4>
+              <div class="table-wrap" style="margin-bottom:22px;">
+                <table class="data-table" id="ms-rate-summary-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <h4 style="margin:18px 0 8px; color:var(--navy);">المصفوفة اليومية (التاريخ × المناديب + إجمالي اليوم)</h4>
+              <div class="table-wrap">
+                <table class="data-table" id="ms-rate-matrix-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- ===================== VIEW: MANSHAR 5. DOCUMENTS (debits) ===================== -->
         <section id="view-manshar-documents" class="view-panel">
           <div class="card" style="padding: 16px 20px 20px;">
@@ -1178,6 +1384,7 @@
   <script defer src="js/manshar-sorting.js"></script>
   <script defer src="js/manshar-accounts.js"></script>
   <script defer src="js/manshar-finance.js"></script>
+  <script defer src="js/module-daily-rate.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>

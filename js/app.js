@@ -12,12 +12,14 @@ HB.VIEW_TITLES = {
   sorting: 'الفرز ومتابعة التركيب',
   accounts: 'حسابات المناديب وإقفال الشهر',
   quality: 'تقرير الجودة',
+  'daily-rate': 'هوية بيتك — معدل التركيب اليومي لكل مندوب',
   documents: 'إصدار المستندات الرسمية',
   'manshar-home': 'منصة أتمتة منشر',
   'manshar-orders': 'منشر — الطلبيات وسحب upload',
   'manshar-sorting': 'منشر — الفرز و Master COD',
   'manshar-accounts': 'منشر — الرواتب وإقفال الشهر',
   'manshar-finance': 'منشر — المراجعة المالية (الخصومات)',
+  'manshar-daily-rate': 'منشر — معدل التركيب اليومي لكل مندوب',
   'manshar-documents': 'منشر — إصدار المستندات الرسمية (debits)',
   settings: 'الإعدادات وربط Google Sheets'
 };
@@ -138,7 +140,7 @@ HB.navigate = function (viewId) {
     if (activeBtn) HB.loadDocumentFrame('ms-doc-frame', activeBtn.dataset.docSrc);
   }
 
-  if (viewId === 'sorting' || viewId === 'accounts' || viewId === 'quality' || viewId === 'manshar-sorting' || viewId === 'manshar-accounts' || viewId === 'manshar-finance') {
+  if (viewId === 'sorting' || viewId === 'accounts' || viewId === 'quality' || viewId === 'daily-rate' || viewId === 'manshar-sorting' || viewId === 'manshar-accounts' || viewId === 'manshar-finance' || viewId === 'manshar-daily-rate') {
     HB.syncAllLiveTabs(false);
   }
   if (viewId === 'manshar-orders' && HB.MansharOrders && !HB.MansharOrders.state.pendingUploadRows.length) {
@@ -275,10 +277,12 @@ document.addEventListener('DOMContentLoaded', () => {
   HB.SortingModule.init();
   HB.AccountsModule.init();
   HB.QualityModule.init();
+  HB.DailyRateHawiya.init();
   HB.MansharOrders.init();
   HB.MansharSorting.init();
   HB.MansharAccounts.init();
   HB.MansharFinance.init();
+  HB.DailyRateManshar.init();
 
   // Route from URL hash or last active store
   const hash = (location.hash || '').replace('#', '');

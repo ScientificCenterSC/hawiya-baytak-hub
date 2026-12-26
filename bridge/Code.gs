@@ -676,6 +676,43 @@ function doPost(e) {
       return jsonResponse({ ok: true, updatedCount: updated });
     }
 
+    // 11. حفظ / تحديث تاب «معدل التركيب اليومي» في هوية بيتك أو منشر
+    if (action === 'saveDailyRateSheet') {
+      const target = body.target || 'install';
+      const ss = getSpreadsheet(target, customIds);
+      const sheetName = String(body.sheetName || 'معدل التركيب اليومي').trim();
+      const headers = body.headers || [];
+      const rows = body.rows || [];
+      const headerColor = body.headerColor || '#1C2B45';
+      if (!headers.length) return jsonResponse({ ok: false, error: 'العناوين مطلوبة' });
+
+      let sheet = ss.getSheetByName(sheetName);
+      if (!sheet) sheet = ss.insertSheet(sheetName);
+      else sheet.clear();
+
+      sheet.getRange(1, 1, 1, headers.length)
+        .setValues([headers])
+        .setFontWeight('bold')
+        .setBackground(headerColor)
+        .setFontColor('#FFFFFF')
+        .setHorizontalAlignment('center')
+        .setVerticalAlignment('middle');
+
+      if (rows.length) {
+        const range = sheet.getRange(2, 1, rows.length, headers.length);
+        range.setValues(rows)
+          .setHorizontalAlignment('center')
+          .setVerticalAlignment('middle');
+        if (rows.length >= 2) {
+          sheet.getRange(rows.length, 1, 2, headers.length)
+            .setFontWeight('bold')
+            .setBackground('#EEF2F7');
+        }
+      }
+      sheet.autoResizeColumns(1, headers.length);
+      return jsonResponse({ ok: true, sheetName: sheetName, writtenRows: rows.length });
+    }
+
     return jsonResponse({ ok: false, error: 'إجراء POST غير معروف: ' + action });
   } catch (err) {
     return jsonResponse({ ok: false, error: err.message || String(err) });

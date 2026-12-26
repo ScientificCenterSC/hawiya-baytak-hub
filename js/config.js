@@ -432,6 +432,7 @@ HB.syncAllLiveTabs = async function (showToast = false) {
     if (instSheets && instSheets.length) {
       HB.populateTabSelect('acc-sheet-name', instSheets, excludeInstall);
       HB.populateTabSelect('qual-sheet-name', instSheets, excludeInstall);
+      HB.populateTabSelect('hb-rate-sheet-name', instSheets, excludeInstall);
     }
 
     if (msAllSheets && msAllSheets.length) {
@@ -440,6 +441,7 @@ HB.syncAllLiveTabs = async function (showToast = false) {
 
     if (msDisSheets && msDisSheets.length) {
       HB.populateTabSelect('ms-acc-sheet-name', msDisSheets, excludeMansharDis);
+      HB.populateTabSelect('ms-rate-sheet-name', msDisSheets, excludeMansharDis);
     }
 
     if (msLogSheets && msLogSheets.length) {
