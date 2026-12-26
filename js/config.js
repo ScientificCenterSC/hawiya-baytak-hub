@@ -9,7 +9,11 @@ HB.DEFAULTS = {
   secret: '',
   factoryId: '15jzhnQ3jv5U90C_rr6jkB7pG2dV8AHufyzOKJvAQ3Zg',
   installId: '1JlEVifmJnsiDvieYlsfgJKO9nDJRq5CXjhBgRXFZRBM',
-  repsLogId: '1XTJG0o99BLEe-Njcync4NXiU77Fhrv41yfSO-X8wLBc'
+  repsLogId: '1XTJG0o99BLEe-Njcync4NXiU77Fhrv41yfSO-X8wLBc',
+  mansharAllDataId: '1iLGsq5wLwhp6R6hzDnwpBtS5cC7Pe2obCwRa4sNgab4',
+  mansharDisId: '15hbK2BOumyrd_1ZvI0Bew8q2gAR3fpVOHgC0rcisNrE',
+  mansharUploadId: '1Z85U8FipdiE3cGHkcLEOwgRkfWtjh93jV5wZpl4p6Uk',
+  mansharInstallLogId: '1LBr9OE9u6wQp-_bKUjZPHcU-dWwroJZ_g2DY2WYOQkM'
 };
 
 HB.STORAGE_KEY = 'hawiya_baytak_hub_settings_v1';
@@ -241,6 +245,26 @@ HB.loadLogoDataUrl = async function () {
   }
 };
 
+HB.loadMansharLogoDataUrl = async function () {
+  if (HB._mansharLogoDataUrl) return HB._mansharLogoDataUrl;
+  try {
+    const res = await fetch('assets/manshar-logo1.png');
+    if (!res.ok) return '';
+    const blob = await res.blob();
+    return await new Promise((resolve) => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        HB._mansharLogoDataUrl = fr.result;
+        resolve(fr.result);
+      };
+      fr.onerror = () => resolve('');
+      fr.readAsDataURL(blob);
+    });
+  } catch (e) {
+    return '';
+  }
+};
+
 HB.bindUploadBox = function (boxId, inputId, labelId, onPick) {
   const box = document.getElementById(boxId);
   const input = document.getElementById(inputId);
@@ -384,9 +408,13 @@ HB.syncAllLiveTabs = async function (showToast = false) {
   HB._syncInFlight = true;
   try {
     const excludeInstall = new Set(['باسورد', 'password', 'تباديل', 'نواقص']);
-    const [facSheets, instSheets] = await Promise.all([
+    const excludeMansharDis = new Set(['باسورد', 'password', 'نواقص', 'account_exports', 'account_exports_data', 'تقرير التركيبات', 'الطلبات_الإضافية', 'sheet11']);
+    const [facSheets, instSheets, msAllSheets, msDisSheets, msLogSheets] = await Promise.all([
       HB.Bridge.listSheets('factory').catch(() => null),
-      HB.Bridge.listSheets('install').catch(() => null)
+      HB.Bridge.listSheets('install').catch(() => null),
+      HB.Bridge.listSheets('mansharAllData').catch(() => null),
+      HB.Bridge.listSheets('mansharDis').catch(() => null),
+      HB.Bridge.listSheets('mansharInstallLog').catch(() => null)
     ]);
 
     if (facSheets && facSheets.length) {
@@ -406,12 +434,25 @@ HB.syncAllLiveTabs = async function (showToast = false) {
       HB.populateTabSelect('qual-sheet-name', instSheets, excludeInstall);
     }
 
-    if (facSheets || instSheets) {
+    if (msAllSheets && msAllSheets.length) {
+      HB.populateTabSelect('ms-sort-sheet-name', msAllSheets);
+    }
+
+    if (msDisSheets && msDisSheets.length) {
+      HB.populateTabSelect('ms-acc-sheet-name', msDisSheets, excludeMansharDis);
+    }
+
+    if (msLogSheets && msLogSheets.length) {
+      const finTabs = msLogSheets.filter(s => ['مراجعة_المالية', 'Sheet7', 'التحصيل'].includes(s.name));
+      HB.populateTabSelect('ms-fin-sheet-name', finTabs.length ? finTabs : msLogSheets, new Set(['المستخدمين']));
+    }
+
+    if (facSheets || instSheets || msAllSheets || msDisSheets || msLogSheets) {
       const now = new Date();
       HB._lastSyncTime = now.toTimeString().slice(0, 8);
       HB.updateBridgeStatusUI();
       if (showToast) {
-        HB.toast('تم تحديث قوائم كل الشيتات لايف تلقائياً ✅', 'success');
+        HB.toast('تم تحديث قوائم كل الشيتات (هوية بيتك + منشر) لايف ✅', 'success');
       }
     }
   } finally {

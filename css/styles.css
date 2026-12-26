@@ -1118,3 +1118,81 @@ code {
   display: block;
   background: #FFFFFF;
 }
+
+/* ==================== Store Switcher & Manshar Theme ==================== */
+
+.store-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 10px 14px 4px;
+}
+
+.store-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(248, 250, 252, 0.78);
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.store-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
+.store-btn.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.store-nav-group.hidden,
+.topbar-actions.hidden {
+  display: none !important;
+}
+
+body.theme-manshar {
+  --bg-sidebar: #2A180E;
+  --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --bg-sidebar-active: rgba(169, 113, 66, 0.28);
+  --navy: #3D2314;
+  --navy-strong: #2B170C;
+  --navy-soft: #F6EFEA;
+  --gold: #A97142;
+  --gold-soft: #FAF4EE;
+  --gold-text: #7A4B24;
+}
+
+body.theme-manshar .hero-card {
+  background: linear-gradient(135deg, #2A180E 0%, #4A2B18 60%, #6B4423 100%);
+}
+
+.badge-navy {
+  background: var(--navy-soft);
+  color: var(--navy);
+}
+
+.badge-gray {
+  background: #F1F5F9;
+  color: #334155;
+}
+
+.row-note-border td {
+  border-top: 2px solid #CC0000 !important;
+  border-bottom: 2px solid #CC0000 !important;
+}
+
+.row-note-border td:first-child {
+  border-right: 2px solid #CC0000 !important;
+}
+
+.row-note-border td:last-child {
+  border-left: 2px solid #CC0000 !important;
+}
+

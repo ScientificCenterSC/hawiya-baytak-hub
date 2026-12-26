@@ -15,6 +15,10 @@ HB.Bridge = {
     if (target === 'factory') return cfg.factoryId;
     if (target === 'install') return cfg.installId;
     if (target === 'repsLog') return cfg.repsLogId;
+    if (target === 'mansharAllData') return cfg.mansharAllDataId;
+    if (target === 'mansharDis') return cfg.mansharDisId;
+    if (target === 'mansharUpload') return cfg.mansharUploadId;
+    if (target === 'mansharInstallLog') return cfg.mansharInstallLogId;
     return target;
   },
 
@@ -27,6 +31,10 @@ HB.Bridge = {
     url.searchParams.set('factoryId', cfg.factoryId);
     url.searchParams.set('installId', cfg.installId);
     url.searchParams.set('repsLogId', cfg.repsLogId);
+    url.searchParams.set('mansharAllDataId', cfg.mansharAllDataId);
+    url.searchParams.set('mansharDisId', cfg.mansharDisId);
+    url.searchParams.set('mansharUploadId', cfg.mansharUploadId);
+    url.searchParams.set('mansharInstallLogId', cfg.mansharInstallLogId);
     url.searchParams.set('_t', String(Date.now()));
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
@@ -46,7 +54,11 @@ HB.Bridge = {
       ids: {
         factoryId: cfg.factoryId,
         installId: cfg.installId,
-        repsLogId: cfg.repsLogId
+        repsLogId: cfg.repsLogId,
+        mansharAllDataId: cfg.mansharAllDataId,
+        mansharDisId: cfg.mansharDisId,
+        mansharUploadId: cfg.mansharUploadId,
+        mansharInstallLogId: cfg.mansharInstallLogId
       },
       ...payload
     };

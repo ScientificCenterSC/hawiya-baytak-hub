@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>منصة أتمتة هوية بيتك | Hawiya Baytak Hub</title>
-  <meta name="description" content="المنصة المتكاملة لإدارة وأتمتة طلبيات هوية بيتك: المصنع، الفرز، متابعة التركيب، حسابات المناديب، إقفال الشهر، تقرير الجودة وإصدار المستندات.">
+  <title>منصة تشغيل هوية بيتك ومنشر | Operations Hub</title>
+  <meta name="description" content="المنصة المتكاملة لإدارة وأتمتة طلبيات هوية بيتك ومنشر: تجهيز الطلبيات، الفرز، حسابات المناديب، إقفال الشهر، المراجعة المالية، تقرير الجودة والمستندات الرسمية.">
   <link rel="icon" type="image/png" href="assets/logo1.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,42 +26,85 @@
     <!-- Sidebar -->
     <aside id="sidebar" class="sidebar" aria-label="القائمة الرئيسية">
       <div class="sidebar-brand">
-        <img src="assets/logo1.png" alt="شعار هوية بيتك" class="sidebar-logo">
+        <img id="sidebar-logo" src="assets/logo1.png" alt="شعار المتجر" class="sidebar-logo">
         <div class="sidebar-brand-text">
-          <h2>هوية بيتك</h2>
-          <span>منصة التشغيل والأتمتة</span>
+          <h2 id="sidebar-brand-title">هوية بيتك</h2>
+          <span id="sidebar-brand-sub">منصة التشغيل والأتمتة</span>
         </div>
       </div>
 
+      <!-- مبدّل المتاجر -->
+      <div class="store-switcher" role="group" aria-label="اختيار المتجر">
+        <button type="button" class="store-btn active" id="store-btn-hawiya" data-store="hawiya">هوية بيتك</button>
+        <button type="button" class="store-btn" id="store-btn-manshar" data-store="manshar">منشر</button>
+      </div>
+
       <nav class="sidebar-nav">
-        <button class="nav-btn active" data-view="home" id="nav-home">
-          <span class="nav-num">⌂</span>
-          <span>الرئيسية</span>
-        </button>
+        <!-- قائمة هوية بيتك -->
+        <div id="nav-group-hawiya" class="store-nav-group">
+          <button class="nav-btn active" data-view="home" id="nav-home">
+            <span class="nav-num">⌂</span>
+            <span>الرئيسية</span>
+          </button>
 
-        <div class="nav-section-label">دورة العمل اليومية والشهرية</div>
-        <button class="nav-btn" data-view="orders" id="nav-orders">
-          <span class="nav-num">1</span>
-          <span>تجهيز الطلبيات والمصنع</span>
-        </button>
-        <button class="nav-btn" data-view="sorting" id="nav-sorting">
-          <span class="nav-num">2</span>
-          <span>الفرز ومتابعة التركيب</span>
-        </button>
-        <button class="nav-btn" data-view="accounts" id="nav-accounts">
-          <span class="nav-num">3</span>
-          <span>الحسابات وإقفال الشهر</span>
-        </button>
-        <button class="nav-btn" data-view="quality" id="nav-quality">
-          <span class="nav-num">4</span>
-          <span>تقرير الجودة</span>
-        </button>
+          <div class="nav-section-label">دورة العمل اليومية والشهرية</div>
+          <button class="nav-btn" data-view="orders" id="nav-orders">
+            <span class="nav-num">1</span>
+            <span>تجهيز الطلبيات والمصنع</span>
+          </button>
+          <button class="nav-btn" data-view="sorting" id="nav-sorting">
+            <span class="nav-num">2</span>
+            <span>الفرز ومتابعة التركيب</span>
+          </button>
+          <button class="nav-btn" data-view="accounts" id="nav-accounts">
+            <span class="nav-num">3</span>
+            <span>الحسابات وإقفال الشهر</span>
+          </button>
+          <button class="nav-btn" data-view="quality" id="nav-quality">
+            <span class="nav-num">4</span>
+            <span>تقرير الجودة</span>
+          </button>
 
-        <div class="nav-section-label">أدوات مساعدة</div>
-        <button class="nav-btn" data-view="documents" id="nav-documents">
-          <span class="nav-num">5</span>
-          <span>إصدار المستندات</span>
-        </button>
+          <div class="nav-section-label">أدوات مساعدة</div>
+          <button class="nav-btn" data-view="documents" id="nav-documents">
+            <span class="nav-num">5</span>
+            <span>إصدار المستندات</span>
+          </button>
+        </div>
+
+        <!-- قائمة منشر -->
+        <div id="nav-group-manshar" class="store-nav-group hidden">
+          <button class="nav-btn" data-view="manshar-home" id="nav-manshar-home">
+            <span class="nav-num">⌂</span>
+            <span>رئيسية منشر</span>
+          </button>
+
+          <div class="nav-section-label">دورة عمل منشر</div>
+          <button class="nav-btn" data-view="manshar-orders" id="nav-manshar-orders">
+            <span class="nav-num">1</span>
+            <span>الطلبيات و upload</span>
+          </button>
+          <button class="nav-btn" data-view="manshar-sorting" id="nav-manshar-sorting">
+            <span class="nav-num">2</span>
+            <span>الفرز و Master COD</span>
+          </button>
+          <button class="nav-btn" data-view="manshar-accounts" id="nav-manshar-accounts">
+            <span class="nav-num">3</span>
+            <span>الرواتب وإقفال الشهر</span>
+          </button>
+          <button class="nav-btn" data-view="manshar-finance" id="nav-manshar-finance">
+            <span class="nav-num">4</span>
+            <span>مراجعة_المالية (الخصومات)</span>
+          </button>
+
+          <div class="nav-section-label">أدوات منشر</div>
+          <button class="nav-btn" data-view="manshar-documents" id="nav-manshar-documents">
+            <span class="nav-num">5</span>
+            <span>مستندات منشر (debits)</span>
+          </button>
+        </div>
+
+        <div class="nav-section-label">الربط والإعدادات</div>
         <button class="nav-btn" data-view="settings" id="nav-settings">
           <span class="nav-num">⚙</span>
           <span>الإعدادات وربط الشيتات</span>
@@ -83,9 +126,15 @@
           <button id="menu-toggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
           <h1 id="topbar-title" class="topbar-title">منصة أتمتة هوية بيتك</h1>
         </div>
-        <div class="topbar-actions">
+        <div id="topbar-links-hawiya" class="topbar-actions">
           <a href="https://docs.google.com/spreadsheets/d/15jzhnQ3jv5U90C_rr6jkB7pG2dV8AHufyzOKJvAQ3Zg/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">شيت المصنع ↗</a>
           <a href="https://docs.google.com/spreadsheets/d/1JlEVifmJnsiDvieYlsfgJKO9nDJRq5CXjhBgRXFZRBM/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">شيت الحسابات ↗</a>
+        </div>
+        <div id="topbar-links-manshar" class="topbar-actions hidden">
+          <a href="https://docs.google.com/spreadsheets/d/1iLGsq5wLwhp6R6hzDnwpBtS5cC7Pe2obCwRa4sNgab4/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">all data ↗</a>
+          <a href="https://docs.google.com/spreadsheets/d/15hbK2BOumyrd_1ZvI0Bew8q2gAR3fpVOHgC0rcisNrE/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">dis ↗</a>
+          <a href="https://docs.google.com/spreadsheets/d/1Z85U8FipdiE3cGHkcLEOwgRkfWtjh93jV5wZpl4p6Uk/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">upload ↗</a>
+          <a href="https://docs.google.com/spreadsheets/d/1LBr9OE9u6wQp-_bKUjZPHcU-dWwroJZ_g2DY2WYOQkM/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">التركيب ↗</a>
         </div>
       </header>
 
@@ -593,6 +642,452 @@
           </div>
         </section>
 
+        <!-- ===================== VIEW: MANSHAR HOME ===================== -->
+        <section id="view-manshar-home" class="view-panel">
+          <div class="hero-card">
+            <div>
+              <h2>كل دورة شغل «منشر» في منصة واحدة</h2>
+              <p>من رفع ملفات سلة والسحب التلقائي لطلبات <code>upload</code> المعلّقة (<code>FALSE</code>)، لاستخراج الـ 6 ملفات والتسجيل في <code>all data</code>، لفرز المناديب وإصدار الملخص وفواتير الـ PNG وتقرير <code>Master COD</code>، وحساب الرواتب (<code>Audited_Detailed_Racks</code>) وإقفال الشهر، ومتابعة <code>مراجعة_المالية</code> وإصدار مستندات <code>debits</code>.</p>
+            </div>
+            <img src="assets/manshar-logo1.png" alt="منشر" class="hero-logo">
+          </div>
+
+          <div class="pipeline-grid">
+            <article class="step-card" data-goto="manshar-orders">
+              <span class="step-num">1</span>
+              <h3>الطلبيات وسحب upload</h3>
+              <p>رفع <code>tab_grabber_export</code> + إكسيل سلة + سحب كل صفوف <code>حالة الطلب = FALSE</code> من <code>upload</code> (<code>تم الدفع ← لا</code> / غير ذلك ← <code>نعم</code>) ← الـ 6 ملفات + تسجيل في <code>all data</code> وتعليمها <code>TRUE</code>.</p>
+              <span class="step-meta">افتح الأداة ←</span>
+            </article>
+
+            <article class="step-card" data-goto="manshar-sorting">
+              <span class="step-num">2</span>
+              <h3>الفرز و Master COD PDF</h3>
+              <p>اختيار تاب من <code>all data</code> وفلترة الدفعة <code>n_order</code> + رسالة الواتساب ← الإكسيل + <code>Delegates_Summary.png</code> + فواتير PNG (<code>#ffebcc</code> للـ COD) + <code>Master_COD_Report</code> (296 ر.س/قطعة) + إضافة لـ <code>dis</code>.</p>
+              <span class="step-meta">افتح الأداة ←</span>
+            </article>
+
+            <article class="step-card" data-goto="manshar-accounts">
+              <span class="step-num">3</span>
+              <h3>الرواتب وإقفال الشهر</h3>
+              <p>تسعيرة منشر الرسمية: الحديدي أساسي <code>30</code> / مكرر <code>20</code> / الصندوق <code>20</code> / قبل 21 يوليو <code>20</code> ← تصدير <code>Audited_Detailed_Racks.xlsx</code> + إقفال الشهر <code>شهرX</code> من <code>dis</code>.</p>
+              <span class="step-meta">افتح الأداة ←</span>
+            </article>
+
+            <article class="step-card" data-goto="manshar-finance">
+              <span class="step-num">4</span>
+              <h3>مراجعة_المالية (الخصومات)</h3>
+              <p>قراءة حية لتاب <code>مراجعة_المالية</code> في <code>منشر شيت التركيب</code>، عرض المبالغ المعلّقة (<code>تم من شهد = FALSE</code>) مجمّعة لكل مندوب تمهيداً لخصمها.</p>
+              <span class="step-meta">افتح الأداة ←</span>
+            </article>
+
+            <article class="step-card" data-goto="manshar-documents">
+              <span class="step-num">5</span>
+              <h3>مستندات منشر (debits)</h3>
+              <p>مُدمج بالكامل: إشعار خصم، إشعار إنذار، مذكرة / خطاب رسمي، وكشوفات المناديب (PDF) بشعار وختم منشر.</p>
+              <span class="step-meta">افتح الأداة ←</span>
+            </article>
+
+            <article class="step-card" data-goto="settings">
+              <span class="step-num">⚙</span>
+              <h3>الإعدادات وربط الشيتات</h3>
+              <p>نفس رابط <code>Bridge.gs</code> الواحد يربط هوية بيتك ومنشر معاً للقراءة والكتابة المباشرة وإقفال الشهر.</p>
+              <span class="step-meta">إعداد الربط ←</span>
+            </article>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">شيتات منشر الحية</h3>
+                <p class="card-subtitle">تفتح مباشرة في نافذة جديدة بدون تخزين أي بيانات عملاء داخل الموقع</p>
+              </div>
+            </div>
+            <div class="links-grid">
+              <a class="link-tile" href="https://docs.google.com/spreadsheets/d/1iLGsq5wLwhp6R6hzDnwpBtS5cC7Pe2obCwRa4sNgab4/edit" target="_blank" rel="noopener">
+                <div><strong>all data</strong><span>شيت الطلبية الشاملة (4,094+ صف)</span></div><span>↗</span>
+              </a>
+              <a class="link-tile" href="https://docs.google.com/spreadsheets/d/15hbK2BOumyrd_1ZvI0Bew8q2gAR3fpVOHgC0rcisNrE/edit" target="_blank" rel="noopener">
+                <div><strong>dis</strong><span>الفرز والحسابات وأرشيف الشهور</span></div><span>↗</span>
+              </a>
+              <a class="link-tile" href="https://docs.google.com/spreadsheets/d/1Z85U8FipdiE3cGHkcLEOwgRkfWtjh93jV5wZpl4p6Uk/edit" target="_blank" rel="noopener">
+                <div><strong>upload</strong><span>طلبات الدفع عند الاستلام واليدوية</span></div><span>↗</span>
+              </a>
+              <a class="link-tile" href="https://docs.google.com/spreadsheets/d/1LBr9OE9u6wQp-_bKUjZPHcU-dWwroJZ_g2DY2WYOQkM/edit" target="_blank" rel="noopener">
+                <div><strong>منشر شيت التركيب</strong><span>التركيب والمراجعة المالية (مراجعة_المالية)</span></div><span>↗</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: MANSHAR 1. ORDERS & UPLOAD ===================== -->
+        <section id="view-manshar-orders" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">منشر 1 — تجهيز الطلبية وسحب طلبات <code>upload</code> المعلّقة</h3>
+                <p class="card-subtitle">يدمج تلقائياً كل الصفوف التي <code>حالة الطلب = FALSE</code> في <code>upload → الطلبات</code> (<code>تم الدفع ← لا</code> / غير ذلك ← <code>نعم</code>)</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-ms-ord-check-upload">فحص معلّقات upload</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="ms-ord-date">تاريخ الطلبية</label>
+                <input type="date" id="ms-ord-date">
+                <div class="field-hint">يُستخدم تلقائياً لعمود <code>n_order</code> (مثل <code>26.12</code>) وأسماء الملفات</div>
+              </div>
+              <div class="field" style="display:flex; align-items:flex-end;">
+                <label class="check-inline">
+                  <input type="checkbox" id="ms-ord-pull-upload" checked>
+                  سحب كل طلبات <code>حالة الطلب = FALSE</code> من <code>upload</code> تلقائياً
+                </label>
+              </div>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-box" id="box-ms-ord-txt">
+                <input type="file" id="ms-ord-txt-file" accept=".txt">
+                <strong>ملف التابات الخام (.txt)</strong>
+                <span id="lbl-ms-ord-txt">اضغط أو اسحب ملف tab_grabber_export</span>
+              </div>
+              <div class="upload-box" id="box-ms-ord-xlsx">
+                <input type="file" id="ms-ord-xlsx-file" accept=".xlsx,.xls">
+                <strong>ملف سلة أو تيمبليت جاهز (.xlsx)</strong>
+                <span id="lbl-ms-ord-xlsx">إكسيل سلة لتأكيد الجوالات (أو تيمبليت جاهز بدون txt)</span>
+              </div>
+            </div>
+
+            <div id="ms-ord-upload-status"></div>
+            <div id="ms-ord-loading" class="loading-bar"><span class="spinner"></span><span id="ms-ord-loading-text">جاري المعالجة...</span></div>
+
+            <div class="btn-row" style="margin-top:14px;">
+              <button type="button" class="btn btn-primary" id="btn-ms-ord-process">معالجة طلبية منشر وتجهيز الملفات</button>
+              <button type="button" class="btn btn-secondary" id="btn-ms-ord-clear">مسح</button>
+            </div>
+          </div>
+
+          <div id="ms-ord-results" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">ملخص طلبية منشر</h3>
+                  <p class="card-subtitle" id="ms-ord-summary-sub"></p>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-gold" id="btn-ms-ord-download-zip">تحميل الـ 6 ملفات مضغوط (ZIP)</button>
+                  <button type="button" class="btn btn-secondary" id="btn-ms-ord-download-separate">تحميل منفصل</button>
+                  <button type="button" class="btn btn-success" id="btn-ms-ord-push-sheet">تسجيل في <code>all data</code> + تعليم <code>upload</code> ↗</button>
+                </div>
+              </div>
+
+              <div id="ms-ord-kpis" class="kpi-grid"></div>
+
+              <div class="chip-row" id="ms-ord-filter-chips">
+                <button type="button" class="chip active" data-filter="all">الكل</button>
+                <button type="button" class="chip" data-filter="d1">ديزاين 1 (المطور)</button>
+                <button type="button" class="chip" data-filter="d2">ديزاين 2 (الذكي)</button>
+                <button type="button" class="chip" data-filter="black">أسود</button>
+                <button type="button" class="chip" data-filter="white">أبيض</button>
+                <button type="button" class="chip" data-filter="cod">دفع عند الاستلام (نعم)</button>
+                <button type="button" class="chip" data-filter="upload">من شيت upload</button>
+              </div>
+
+              <div class="btn-row" style="margin-bottom:12px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-ms-ord-print-summary">معاينة / طباعة التقرير المصوّر</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-ms-ord-print-master">معاينة / طباعة الطلبية الشاملة PDF</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table" id="ms-ord-preview-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: MANSHAR 2. SORTING & MASTER COD ===================== -->
+        <section id="view-manshar-sorting" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">منشر 2 — الفرز، ملخص المناشر وتقرير Master COD</h3>
+                <p class="card-subtitle">اجلبي البيانات لايف من <code>all data</code> مع فلتر الدفعة <code>n_order</code> (أو ارفعي ملفاً)، ثم الصقي رسالة الواتساب</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="ms-sort-sheet-name">تاب شيت <code>all data</code></label>
+                <div style="display:flex; gap:8px;">
+                  <select id="ms-sort-sheet-name">
+                    <option value="Sheet1" selected>Sheet1</option>
+                    <option value="Sheet2">Sheet2</option>
+                    <option value="__custom__">+ تاب آخر...</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-ms-sort-load-tabs">تحديث القائمة</button>
+                </div>
+                <input type="text" id="ms-sort-sheet-custom" class="hidden" style="margin-top:8px;" placeholder="اسم التاب">
+              </div>
+              <div class="field" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn btn-primary" id="btn-ms-sort-fetch-sheet" style="width:100%;">جلب بيانات التاب من all data</button>
+              </div>
+              <div class="field">
+                <label for="ms-sort-batch-filter">تصفية الدفعة (<code>n_order</code>)</label>
+                <select id="ms-sort-batch-filter">
+                  <option value="__all__">كل الصفوف</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-box" id="box-ms-sort-file">
+                <input type="file" id="ms-sort-excel-file" accept=".xlsx,.xls,.csv">
+                <strong>أو رفع ملف Excel / CSV بدلاً من all data</strong>
+                <span id="lbl-ms-sort-file">يدعم order_number وcount/amount وpay_method</span>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:16px;">
+              <label for="ms-sort-whatsapp-text">رسالة الواتساب الخاصة بفرز منشر</label>
+              <textarea id="ms-sort-whatsapp-text" placeholder="[25/12, 12:20 pm] المندوب الشرقيه&#10;تاريخ 21+25&#10;&#10;307750605&#10;MK-621708&#10;..."></textarea>
+              <div class="field-hint">يحسب الدفع عند الاستلام تلقائياً (<code>نعم</code> ← <code>296 ر.س × الكمية</code>) ويُنشئ ملخص المناشر وتقرير Master COD PDF</div>
+            </div>
+
+            <div id="ms-sort-loading" class="loading-bar"><span class="spinner"></span><span id="ms-sort-loading-text">جاري الفرز...</span></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-ms-sort-run">تنفيذ الفرز واستخراج الإكسيل والصور وCOD</button>
+              <button type="button" class="btn btn-secondary" id="btn-ms-sort-clear">مسح</button>
+            </div>
+          </div>
+
+          <div id="ms-sort-results" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">تقرير المطابقة ومخرجات فرز منشر</h3>
+                  <p class="card-subtitle" id="ms-sort-summary-sub"></p>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-gold" id="btn-ms-sort-download-zip">تحميل الكل مضغوط (All_Reports.zip)</button>
+                  <button type="button" class="btn btn-secondary" id="btn-ms-sort-download-separate">تحميل منفصل</button>
+                  <button type="button" class="btn btn-success" id="btn-ms-sort-push-dis">إضافة لشيت <code>dis</code></button>
+                </div>
+              </div>
+
+              <div id="ms-sort-kpis" class="kpi-grid"></div>
+              <div id="ms-sort-report-alerts"></div>
+
+              <h4 style="margin:18px 0 8px; color:var(--navy);">جدول التوزيع النهائي</h4>
+              <div class="table-wrap">
+                <table class="data-table" id="ms-sort-preview-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <h4 style="margin:22px 0 4px; color:var(--navy);">ملخص المناشر وفواتير المناديب (PNG)</h4>
+              <div id="ms-sort-png-previews" class="preview-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: MANSHAR 3. ACCOUNTS & MONTH CLOSING ===================== -->
+        <section id="view-manshar-accounts" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">منشر 3 — حساب الرواتب (<code>Audited_Detailed_Racks</code>) وإقفال الشهر</h3>
+                <p class="card-subtitle">اجلبي أي تاب من شيت <code>dis</code> لايف أو ارفعي ملف العمليات</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="ms-acc-sheet-name">تاب شيت <code>dis</code></label>
+                <div style="display:flex; gap:8px;">
+                  <select id="ms-acc-sheet-name">
+                    <option value="Sheet1" selected>Sheet1 (النشط)</option>
+                    <option value="شهر11">شهر11</option>
+                    <option value="شهر10">شهر10</option>
+                    <option value="شهر9">شهر9</option>
+                    <option value="شهر8">شهر8</option>
+                    <option value="شهر7">شهر7</option>
+                    <option value="__custom__">+ تاب آخر...</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-ms-acc-load-tabs">تحديث القائمة</button>
+                </div>
+                <input type="text" id="ms-acc-sheet-custom" class="hidden" style="margin-top:8px;" placeholder="اسم التاب">
+              </div>
+              <div class="field" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn btn-primary" id="btn-ms-acc-fetch-sheet" style="width:100%;">جلب بيانات التاب من dis</button>
+              </div>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-box" id="box-ms-acc-file">
+                <input type="file" id="ms-acc-excel-file" accept=".xlsx,.xls,.csv">
+                <strong>أو رفع ملف العمليات (Excel / CSV)</strong>
+                <span id="lbl-ms-acc-file">بدلاً من السحب الحي من dis</span>
+              </div>
+            </div>
+
+            <div id="ms-acc-loading" class="loading-bar"><span class="spinner"></span><span id="ms-acc-loading-text">جاري القراءة...</span></div>
+            <div id="ms-acc-loaded-info"></div>
+          </div>
+
+          <div class="card">
+            <div class="subtabs" role="tablist">
+              <button type="button" class="subtab-btn active" data-ms-subtab="salaries">حساب الرواتب التفصيلي</button>
+              <button type="button" class="subtab-btn" data-ms-subtab="close-month">إقفال الشهر ونقل المنجز</button>
+            </div>
+
+            <div id="ms-subtab-salaries" class="subtab-panel active">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ms-acc-limit-date">التاريخ الفاصل للتسعير الجديد</label>
+                  <input type="date" id="ms-acc-limit-date" value="2026-07-20">
+                </div>
+                <div class="field" style="display:flex; align-items:flex-end;">
+                  <label class="check-inline"><input type="checkbox" id="ms-acc-sync-done" checked> مزامنة <code>done</code> والتاريخ والمندوب لنفس رقم الطلب</label>
+                </div>
+              </div>
+              <p class="card-subtitle" style="margin-bottom:14px;">الأسعار: الحديدي أساسي <strong>30 ر.س</strong> · الحديدي مكرر <strong>20 ر.س</strong> · الصندوق <strong>20 ر.س</strong> · قبل 21 يوليو <strong>20 ر.س</strong> (ويُعرض عمود <code>معلّق مراجعة_المالية</code> للمعاينة فقط دون خصم تلقائي حتى تحددي القاعدة).</p>
+
+              <div class="btn-row" style="margin-bottom:16px;">
+                <button type="button" class="btn btn-primary" id="btn-ms-acc-calc">حساب رواتب المناديب</button>
+                <button type="button" class="btn btn-gold" id="btn-ms-acc-download" disabled>تحميل Audited_Detailed_Racks.xlsx</button>
+                <button type="button" class="btn btn-success" id="btn-ms-acc-push" disabled>تحديث <code>cost</code> في شيت <code>dis</code></button>
+              </div>
+
+              <div id="ms-acc-kpis" class="kpi-grid"></div>
+              <div class="table-wrap">
+                <table class="data-table" id="ms-acc-summary-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="ms-subtab-close-month" class="subtab-panel">
+              <div class="alert alert-info">
+                ينشئ تاب شهر جديد (مثل <strong><code>شهر12</code></strong>) داخل شيت <code>dis</code> وينقل إليه جميع الصفوف التي <code>done = TRUE</code> ويبقي غير المنجز في التاب الأساسي.
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ms-cm-sheet-name">اسم تاب الشهر الجديد</label>
+                  <select id="ms-cm-sheet-name"></select>
+                  <input type="text" id="ms-cm-sheet-custom" class="hidden" style="margin-top:8px;" placeholder="اسم تاب آخر">
+                </div>
+                <div class="field">
+                  <label for="ms-cm-account-month">قيمة عمود «شهر الحساب»</label>
+                  <input type="text" id="ms-cm-account-month" placeholder="مثال: 12">
+                </div>
+              </div>
+              <div id="ms-cm-kpis" class="kpi-grid"></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="btn-ms-cm-preview">معاينة النقل</button>
+                <button type="button" class="btn btn-gold" id="btn-ms-cm-download" disabled>تحميل Excel بالتابين</button>
+                <button type="button" class="btn btn-danger" id="btn-ms-cm-execute" disabled>تنفيذ إقفال الشهر في <code>dis</code> الحي</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: MANSHAR 4. FINANCIAL REVIEW ===================== -->
+        <section id="view-manshar-finance" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">منشر 4 — المراجعة المالية (<code>مراجعة_المالية</code>)</h3>
+                <p class="card-subtitle">مرتبط مباشرة بـ <code>منشر شيت التركيب</code> لعرض القيم المعلّقة (<code>تم من شهد = FALSE</code>) المطلوب خصمها من المناديب</p>
+              </div>
+              <a href="https://docs.google.com/spreadsheets/d/1LBr9OE9u6wQp-_bKUjZPHcU-dWwroJZ_g2DY2WYOQkM/edit" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">فتح شيت التركيب ↗</a>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="ms-fin-sheet-name">اختاري التاب</label>
+                <div style="display:flex; gap:8px;">
+                  <select id="ms-fin-sheet-name">
+                    <option value="مراجعة_المالية" selected>مراجعة_المالية</option>
+                    <option value="Sheet7">Sheet7</option>
+                    <option value="التحصيل">التحصيل</option>
+                    <option value="__custom__">+ تاب آخر...</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-ms-fin-load-tabs">تحديث القائمة</button>
+                </div>
+                <input type="text" id="ms-fin-sheet-custom" class="hidden" style="margin-top:8px;" placeholder="اسم التاب">
+              </div>
+              <div class="field" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn btn-primary" id="btn-ms-fin-fetch" style="width:100%;">جلب بيانات المراجعة المالية</button>
+              </div>
+              <div class="field">
+                <label for="ms-fin-search">بحث سريع (مندوب / رقم طلب / id)</label>
+                <input type="text" id="ms-fin-search" placeholder="ابحثي باسم المندوب أو رقم الطلب...">
+              </div>
+            </div>
+
+            <div id="ms-fin-loading" class="loading-bar"><span class="spinner"></span><span id="ms-fin-loading-text">جاري القراءة...</span></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-gold" id="btn-ms-fin-export" disabled>تحميل Excel للمعروض</button>
+              <button type="button" class="btn btn-success" id="btn-ms-fin-mark-done" disabled>تعليم الصفوف المعلّقة المعروضة «تم من شهد = TRUE»</button>
+            </div>
+          </div>
+
+          <div id="ms-fin-results" class="hidden">
+            <div class="card">
+              <div class="alert alert-info">
+                عند تحديدك لطريقة ربط هذه الخصومات بصافي حساب كل مندوب، سيتم تفعيل الخصم التلقائي مباشرة داخل صفحة <strong>الرواتب</strong>.
+              </div>
+              <div id="ms-fin-kpis" class="kpi-grid"></div>
+
+              <h4 style="margin:16px 0 8px; color:var(--navy);">ملخص المبالغ المعلّقة (FALSE) حسب المندوب</h4>
+              <div class="table-wrap" style="margin-bottom:20px;">
+                <table class="data-table" id="ms-fin-rep-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="chip-row" id="ms-fin-chips">
+                <button type="button" class="chip active" data-filter="pending">المعلّق للخصم (FALSE)</button>
+                <button type="button" class="chip" data-filter="all">الكل</button>
+                <button type="button" class="chip" data-filter="done">تم من شهد (TRUE)</button>
+                <button type="button" class="chip" data-filter="cash">كاش</button>
+                <button type="button" class="chip" data-filter="electronic">إلكتروني</button>
+                <button type="button" class="chip" data-filter="extra">عهدة إضافية</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table" id="ms-fin-detail-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: MANSHAR 5. DOCUMENTS (debits) ===================== -->
+        <section id="view-manshar-documents" class="view-panel">
+          <div class="card" style="padding: 16px 20px 20px;">
+            <div class="subtabs" id="ms-doc-subtabs" role="tablist" style="margin-bottom: 14px;">
+              <button type="button" class="subtab-btn active" data-doc-src="documents-manshar/debit.html">إشعار خصم</button>
+              <button type="button" class="subtab-btn" data-doc-src="documents-manshar/warning.html">إشعار إنذار</button>
+              <button type="button" class="subtab-btn" data-doc-src="documents-manshar/memo.html">مذكرة / خطاب رسمي</button>
+              <button type="button" class="subtab-btn" data-doc-src="documents-manshar/delegate.html">كشوفات المناديب (PDF)</button>
+            </div>
+            <div class="doc-frame-wrap">
+              <iframe id="ms-doc-frame" title="مستندات منشر الرسمية" class="doc-frame" loading="lazy"></iframe>
+            </div>
+          </div>
+        </section>
+
         <!-- ===================== VIEW: SETTINGS & BRIDGE ===================== -->
         <section id="view-settings" class="view-panel">
           <div class="card">
@@ -624,6 +1119,22 @@
               <div class="field">
                 <label for="cfg-reps-id">Reps Log (INSTALL) Spreadsheet ID</label>
                 <input type="text" id="cfg-reps-id">
+              </div>
+              <div class="field">
+                <label for="cfg-ms-alldata-id">منشر — <code>all data</code> Spreadsheet ID</label>
+                <input type="text" id="cfg-ms-alldata-id">
+              </div>
+              <div class="field">
+                <label for="cfg-ms-dis-id">منشر — <code>dis</code> Spreadsheet ID</label>
+                <input type="text" id="cfg-ms-dis-id">
+              </div>
+              <div class="field">
+                <label for="cfg-ms-upload-id">منشر — <code>upload</code> Spreadsheet ID</label>
+                <input type="text" id="cfg-ms-upload-id">
+              </div>
+              <div class="field">
+                <label for="cfg-ms-installlog-id">منشر — <code>منشر شيت التركيب</code> ID</label>
+                <input type="text" id="cfg-ms-installlog-id">
               </div>
             </div>
 
@@ -663,6 +1174,10 @@
   <script defer src="js/module-sorting.js"></script>
   <script defer src="js/module-accounts.js"></script>
   <script defer src="js/module-quality.js"></script>
+  <script defer src="js/manshar-orders.js"></script>
+  <script defer src="js/manshar-sorting.js"></script>
+  <script defer src="js/manshar-accounts.js"></script>
+  <script defer src="js/manshar-finance.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>
