@@ -710,6 +710,42 @@ function doPost(e) {
         }
       }
       sheet.autoResizeColumns(1, headers.length);
+
+      // إنشاء الرسم البياني الخطي الانسيابي (Line Chart) بجانب الجدول — نفس منطق createReportAndChart
+      try {
+        const oldCharts = sheet.getCharts();
+        for (let c = 0; c < oldCharts.length; c++) sheet.removeChart(oldCharts[c]);
+
+        // نستبعد صفي الإجمالي والمعدل من الرسم البياني إذا وُجدا
+        const dataRowCount = rows.length > 2 ? rows.length - 2 : rows.length;
+        // نستبعد عمود "إجمالي اليوم" الأخير إذا كان موجوداً
+        const lastH = String(headers[headers.length - 1] || '');
+        const chartColCount = lastH.indexOf('إجمالي') !== -1 && headers.length > 2 ? headers.length - 1 : headers.length;
+
+        if (dataRowCount > 0 && chartColCount >= 2) {
+          const chartRange = sheet.getRange(1, 1, dataRowCount + 1, chartColCount);
+          const chart = sheet.newChart()
+            .asLineChart()
+            .addRange(chartRange)
+            .setMergeStrategy(Charts.ChartMergeStrategy.MERGE_COLUMNS)
+            .setNumHeaders(1)
+            .setOption('title', body.chartTitle || 'معدل تركيب المناديب')
+            .setOption('legend', { position: 'right' })
+            .setOption('curveType', 'function')
+            .setOption('hAxis', { title: 'التاريخ' })
+            .setOption('vAxis', { title: body.yAxisTitle || 'العدد' })
+            .setOption('width', 800)
+            .setOption('height', 450)
+            .setPosition(2, headers.length + 2, 0, 0)
+            .build();
+          sheet.insertChart(chart);
+        }
+      } catch (chartErr) {
+        // استمرار الحفظ حتى لو تعذّر رسم الشارت
+      }
+
+      sheet.setFrozenRows(1);
+      sheet.setFrozenColumns(1);
       return jsonResponse({ ok: true, sheetName: sheetName, writtenRows: rows.length });
     }
 

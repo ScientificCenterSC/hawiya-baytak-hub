@@ -17,6 +17,7 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -715,6 +716,19 @@
               <div id="hb-rate-meta"></div>
               <div id="hb-rate-kpis" class="kpi-grid"></div>
 
+              <div class="chart-card">
+                <div class="chart-card-header">
+                  <h4>الرسم البياني لمعدل تركيب المناديب (Line Chart)</h4>
+                  <div class="btn-row" style="gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="hb-rate-chart-all">إظهار الكل</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="hb-rate-chart-none">إخفاء الكل</button>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="hb-rate-chart"></canvas>
+                </div>
+              </div>
+
               <h4 style="margin:18px 0 8px; color:var(--navy);">ملخص معدل كل مندوب (مرتّب من الأعلى للأدنى)</h4>
               <div class="table-wrap" style="margin-bottom:22px;">
                 <table class="data-table" id="hb-rate-summary-table">
@@ -1193,15 +1207,18 @@
 
             <div class="form-grid">
               <div class="field">
-                <label for="ms-rate-sheet-name">تاب شيت <code>dis</code></label>
+                <label for="ms-rate-source">مصدر البيانات</label>
+                <select id="ms-rate-source">
+                  <option value="installLog" selected>منشر شيت التركيب — Sheet1 (الأدق · تاريخ التركيب الفعلي)</option>
+                  <option value="dis">شيت dis — Sheet1 / الشهور</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ms-rate-sheet-name">التاب المختار</label>
                 <div style="display:flex; gap:8px;">
                   <select id="ms-rate-sheet-name">
                     <option value="Sheet1" selected>Sheet1 (النشط)</option>
-                    <option value="شهر11">شهر11</option>
-                    <option value="شهر10">شهر10</option>
-                    <option value="شهر9">شهر9</option>
-                    <option value="شهر8">شهر8</option>
-                    <option value="شهر7">شهر7</option>
+                    <option value="Sheet2">Sheet2 (أرشيف)</option>
                     <option value="__custom__">+ تاب آخر...</option>
                   </select>
                   <button type="button" class="btn btn-secondary btn-sm" id="ms-rate-load-tabs">تحديث القائمة</button>
@@ -1211,8 +1228,8 @@
               <div class="field">
                 <label for="ms-rate-metric">طريقة الحساب</label>
                 <select id="ms-rate-metric">
-                  <option value="units" selected>عدد المناشر (amount / count)</option>
-                  <option value="orders">عدد الطلبات الفريدة (order_number)</option>
+                  <option value="units" selected>عدد المناشر (العدد / amount)</option>
+                  <option value="orders">عدد الطلبات الفريدة</option>
                   <option value="rows">عدد الصفوف</option>
                 </select>
               </div>
@@ -1241,8 +1258,8 @@
             <div class="upload-grid">
               <div class="upload-box" id="box-ms-rate-file">
                 <input type="file" id="ms-rate-excel-file" accept=".xlsx,.xls,.csv">
-                <strong>أو رفع ملف Excel / CSV بدلاً من شيت dis</strong>
-                <span id="lbl-ms-rate-file">يدعم أعمدة done و data_of_install و person و amount</span>
+                <strong>أو رفع ملف Excel / CSV بدلاً من الشيت الحي</strong>
+                <span id="lbl-ms-rate-file">يدعم شيت التركيب (التاريخ، اسم المندوب، العدد) أو شيت dis</span>
               </div>
             </div>
 
@@ -1250,8 +1267,8 @@
 
             <div class="btn-row">
               <button type="button" class="btn btn-gold" id="ms-rate-excel" disabled>تحميل Excel (مصفوفة + ملخص)</button>
-              <button type="button" class="btn btn-secondary" id="ms-rate-pdf" disabled>طباعة / حفظ PDF رسمي</button>
-              <button type="button" class="btn btn-success" id="ms-rate-push" disabled>حفظ تاب «معدل التركيب اليومي» في الشيت</button>
+              <button type="button" class="btn btn-secondary" id="ms-rate-pdf" disabled>طباعة / حفظ PDF بالرسم البياني</button>
+              <button type="button" class="btn btn-success" id="ms-rate-push" disabled>حفظ «معدل التركيب اليومي» + الرسم البياني في الشيت</button>
             </div>
           </div>
 
@@ -1259,6 +1276,19 @@
             <div class="card">
               <div id="ms-rate-meta"></div>
               <div id="ms-rate-kpis" class="kpi-grid"></div>
+
+              <div class="chart-card">
+                <div class="chart-card-header">
+                  <h4>الرسم البياني لمعدل تركيب المناديب (Line Chart)</h4>
+                  <div class="btn-row" style="gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="ms-rate-chart-all">إظهار الكل</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="ms-rate-chart-none">إخفاء الكل</button>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="ms-rate-chart"></canvas>
+                </div>
+              </div>
 
               <h4 style="margin:18px 0 8px; color:var(--navy);">ملخص معدل كل مندوب (مرتّب من الأعلى للأدنى)</h4>
               <div class="table-wrap" style="margin-bottom:22px;">

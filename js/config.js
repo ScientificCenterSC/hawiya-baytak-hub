@@ -441,12 +441,18 @@ HB.syncAllLiveTabs = async function (showToast = false) {
 
     if (msDisSheets && msDisSheets.length) {
       HB.populateTabSelect('ms-acc-sheet-name', msDisSheets, excludeMansharDis);
-      HB.populateTabSelect('ms-rate-sheet-name', msDisSheets, excludeMansharDis);
+      if (document.getElementById('ms-rate-source')?.value === 'dis') {
+        HB.populateTabSelect('ms-rate-sheet-name', msDisSheets, excludeMansharDis);
+      }
     }
 
     if (msLogSheets && msLogSheets.length) {
       const finTabs = msLogSheets.filter(s => ['مراجعة_المالية', 'Sheet7', 'التحصيل'].includes(s.name));
       HB.populateTabSelect('ms-fin-sheet-name', finTabs.length ? finTabs : msLogSheets, new Set(['المستخدمين']));
+      if (document.getElementById('ms-rate-source')?.value !== 'dis') {
+        const rateTabs = msLogSheets.filter(s => ['Sheet1', 'Sheet2'].includes(s.name));
+        HB.populateTabSelect('ms-rate-sheet-name', rateTabs.length ? rateTabs : msLogSheets, new Set(['المستخدمين']));
+      }
     }
 
     if (facSheets || instSheets || msAllSheets || msDisSheets || msLogSheets) {
