@@ -113,6 +113,12 @@
           </button>
         </div>
 
+        <div class="nav-section-label">الشركتين معاً (مجمّع)</div>
+        <button class="nav-btn nav-btn-combo" data-view="combo-accounts" id="nav-combo-accounts">
+          <span class="nav-num">⇄</span>
+          <span>الحسابات المجمّعة (2 في 1)</span>
+        </button>
+
         <div class="nav-section-label">الربط والإعدادات</div>
         <button class="nav-btn" data-view="settings" id="nav-settings">
           <span class="nav-num">⚙</span>
@@ -435,6 +441,7 @@
                 <h3 class="card-title">الخطوة 3 — مصدر بيانات الحسابات والتركيب</h3>
                 <p class="card-subtitle">اسحبي تاب مباشرة من <code>install هوية بيتك</code> أو ارفعي ملف Excel/CSV</p>
               </div>
+              <button type="button" class="btn btn-gold btn-sm" data-goto="combo-accounts">⇄ حساب الشركتين معاً (كومبو)</button>
             </div>
 
             <div class="form-grid">
@@ -1027,6 +1034,7 @@
                 <h3 class="card-title">منشر 3 — حساب الرواتب (<code>Audited_Detailed_Racks</code>) وإقفال الشهر</h3>
                 <p class="card-subtitle">اجلبي أي تاب من شيت <code>dis</code> لايف أو ارفعي ملف العمليات</p>
               </div>
+              <button type="button" class="btn btn-gold btn-sm" data-goto="combo-accounts">⇄ حساب الشركتين معاً (كومبو)</button>
             </div>
 
             <div class="form-grid">
@@ -1327,6 +1335,250 @@
           </div>
         </section>
 
+        <!-- ===================== VIEW: COMBO ACCOUNTS (هوية بيتك + منشر) ===================== -->
+        <section id="view-combo-accounts" class="view-panel">
+          <div class="hero-card combo-hero" style="margin-bottom:18px;">
+            <div>
+              <h2>الحسابات المجمّعة (كومبو: هوية بيتك + منشر)</h2>
+              <p>بضغطة زر واحدة: اسحبي بيانات الشركتين لايف + إضاءة المصنع + معلّقات <code>مراجعة_المالية</code>، وطلّعي <strong>Excel شامل</strong> (ملخص عام + تفاصيل + المكررات والفروقات + تاب خاص لكل مندوب)، و<strong>PDF شامل</strong>، و<strong>ZIP بملف PDF منفرد لكل مندوب</strong> — مع تلوين كل رقم طلب مكرر بنفس اللون!</p>
+            </div>
+            <div class="combo-logos-pair">
+              <img src="assets/logo1.png" alt="هوية بيتك">
+              <img src="assets/manshar-logo1.png" alt="منشر">
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">1 — مصادر البيانات وإعدادات الحساب المجمّع</h3>
+                <p class="card-subtitle">تُسحب القوائم تلقائياً ولايف من شيت <code>install هوية بيتك</code> وشيت <code>dis</code> لمنشر</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-combo-load-tabs">↻ تحديث التابات لايف</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="combo-hb-sheet">تاب هوية بيتك (<code>install</code>)</label>
+                <select id="combo-hb-sheet">
+                  <option value="شهر11" selected>شهر11</option>
+                  <option value="install">install</option>
+                  <option value="شهر10">شهر10</option>
+                  <option value="شهر9">شهر9</option>
+                  <option value="شهر8">شهر8</option>
+                </select>
+                <input type="text" id="combo-hb-sheet-custom" class="hidden" placeholder="اكتبي اسم التاب...">
+              </div>
+
+              <div class="field">
+                <label for="combo-ms-sheet">تاب منشر (<code>dis</code>)</label>
+                <select id="combo-ms-sheet">
+                  <option value="شهر11" selected>شهر11</option>
+                  <option value="Sheet1">Sheet1</option>
+                  <option value="شهر10">شهر10</option>
+                  <option value="شهر9">شهر9</option>
+                  <option value="شهر8">شهر8</option>
+                  <option value="شهر7">شهر7</option>
+                </select>
+                <input type="text" id="combo-ms-sheet-custom" class="hidden" placeholder="اكتبي اسم التاب...">
+              </div>
+
+              <div class="field">
+                <label for="combo-period-label">عنوان الفترة / التقرير</label>
+                <input type="text" id="combo-period-label" placeholder="مثال: حسابات شهر 11 - 2026" oninput="this.dataset.userEdited='1'">
+              </div>
+
+              <div class="field">
+                <label for="combo-limit-date">تاريخ القطع للأسعار الجديدة</label>
+                <input type="date" id="combo-limit-date" value="2026-07-20">
+              </div>
+
+              <div class="field">
+                <label for="combo-date-start">من تاريخ تركيب (اختياري)</label>
+                <input type="date" id="combo-date-start">
+              </div>
+
+              <div class="field">
+                <label for="combo-date-end">إلى تاريخ تركيب (اختياري)</label>
+                <input type="date" id="combo-date-end">
+              </div>
+            </div>
+
+            <div class="combo-options-row">
+              <label><input type="checkbox" id="combo-include-daily-light" checked> قراءة الإضاءة من كل تابات مصنع هوية بيتك</label>
+              <label><input type="checkbox" id="combo-fetch-finance" checked> جلب معلّقات <code>مراجعة_المالية</code> (FALSE) للمعاينة</label>
+              <label><input type="checkbox" id="combo-sync-done" checked> مزامنة الصفوف المكررة (done / تاريخ / مندوب)</label>
+              <label><input type="checkbox" id="combo-normalize-names" checked> توحيد الهمزات وإزالة «المندوب» تلقائياً</label>
+              <label><input type="checkbox" id="combo-include-not-done"> عرض الطلبات غير المنجزة للمراجعة (بدون إضافتها للراتب)</label>
+              <label style="color:#92400E;"><input type="checkbox" id="combo-deduct-finance"> خصم معلّقات <code>مراجعة_المالية</code> من صافي منشر (اختياري)</label>
+            </div>
+
+            <details style="margin-bottom:14px;">
+              <summary style="cursor:pointer;font-weight:700;color:var(--text-secondary);font-size:13px;">رفع ملفات محلية بديلة (اختياري — يتجاوز السحب الحي مؤقتاً)</summary>
+              <div class="form-grid" style="margin-top:10px;">
+                <label class="upload-box" id="box-combo-hb-file" for="combo-hb-file">
+                  <input type="file" id="combo-hb-file" accept=".xlsx,.xls,.csv">
+                  <strong id="lbl-combo-hb-file">اسحبي ملف هوية بيتك (.xlsx/.csv)</strong>
+                </label>
+                <label class="upload-box" id="box-combo-ms-file" for="combo-ms-file">
+                  <input type="file" id="combo-ms-file" accept=".xlsx,.xls,.csv">
+                  <strong id="lbl-combo-ms-file">اسحبي ملف منشر (.xlsx/.csv)</strong>
+                </label>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-combo-clear-local" style="margin-top:8px;">رجوع للوضع الحي التلقائي</button>
+            </details>
+
+            <div class="btn-row" style="align-items:center;">
+              <button type="button" class="btn btn-combo-hero" id="btn-combo-all-in-one">🚀 كومبو بضغطة واحدة: احسب + حمّل الكل (Excel + PDF شامل + ZIP)</button>
+              <button type="button" class="btn btn-primary" id="btn-combo-run">حساب ومعاينة تفاعلية فقط</button>
+            </div>
+
+            <div class="loading-bar" id="combo-loading" style="margin-top:12px;">
+              <span class="spinner"></span>
+              <span id="combo-loading-text">جاري سحب البيانات وحساب الشركتين...</span>
+            </div>
+            <div id="combo-loaded-info" style="margin-top:12px;"></div>
+          </div>
+
+          <div id="combo-results" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">2 — النتائج الموحّدة وتحميل التقارير</h3>
+                  <p class="card-subtitle">كل رقم محسوب مباشرة من الصفر سطراً بسطر — بدون استنتاج عكسي من عمود التكلفة</p>
+                </div>
+                <div class="btn-row" style="margin:0;">
+                  <button type="button" class="btn btn-success btn-sm" id="btn-combo-dl-excel" disabled>📊 Excel الشامل (تاب لكل مندوب)</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-combo-dl-pdf" disabled>📄 PDF شامل (الكل)</button>
+                  <button type="button" class="btn btn-gold btn-sm" id="btn-combo-dl-zip" disabled>📦 ZIP (PDF منفصل لكل مندوب)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-combo-print" disabled>🖨 طباعة / PDF أصلي</button>
+                </div>
+              </div>
+
+              <div class="kpi-grid" id="combo-kpis" style="margin-bottom:16px;"></div>
+
+              <div class="subtabs" id="combo-subtabs" role="tablist">
+                <button type="button" class="subtab-btn active" data-combo-subtab="overview">الملخص العام للشركتين</button>
+                <button type="button" class="subtab-btn" data-combo-subtab="delegate">كشف مندوب تفصيلي</button>
+                <button type="button" class="subtab-btn" data-combo-subtab="duplicates">المكررات والفروقات</button>
+                <button type="button" class="subtab-btn" data-combo-subtab="aliases">مطابقة الأسماء وقواعد التسعير</button>
+              </div>
+
+              <!-- Subtab 1: Overview -->
+              <div id="combo-subtab-overview" class="subtab-panel active">
+                <div class="combo-toolbar">
+                  <div class="chip-group" id="combo-filter-chips">
+                    <button type="button" class="chip active" data-filter="all">الكل</button>
+                    <button type="button" class="chip" data-filter="both">مشتركين (الشركتين)</button>
+                    <button type="button" class="chip" data-filter="hb">هوية بيتك فقط</button>
+                    <button type="button" class="chip" data-filter="ms">منشر فقط</button>
+                    <button type="button" class="chip" data-filter="dups">لديهم مكررات</button>
+                    <button type="button" class="chip" data-filter="mismatch">لديهم فروقات</button>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <input type="search" id="combo-search" placeholder="ابحثي باسم المندوب..." style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;min-width:190px;">
+                    <select id="combo-sort" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;">
+                      <option value="combined">ترتيب: الإجمالي المجمّع</option>
+                      <option value="hb">ترتيب: إجمالي هوية بيتك</option>
+                      <option value="ms">ترتيب: إجمالي منشر</option>
+                      <option value="qty">ترتيب: الأكثر قطعاً</option>
+                      <option value="name">ترتيب: أبجدي</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table" id="combo-overview-table">
+                    <thead></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Subtab 2: Delegate Dossier -->
+              <div id="combo-subtab-delegate" class="subtab-panel">
+                <div class="combo-toolbar">
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-combo-rep-prev">→ السابق</button>
+                    <select id="combo-rep-select" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;min-width:260px;font-weight:700;"></select>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-combo-rep-next">التالي ←</button>
+                  </div>
+                  <div class="btn-row" style="margin:0;">
+                    <button type="button" class="btn btn-success btn-sm" id="btn-combo-rep-excel">Excel المندوب</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-combo-rep-pdf">PDF المندوب</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-combo-rep-print">طباعة / PDF أصلي</button>
+                  </div>
+                </div>
+                <div id="combo-delegate-dossier"></div>
+              </div>
+
+              <!-- Subtab 3: Duplicates & Mismatches -->
+              <div id="combo-subtab-duplicates" class="subtab-panel">
+                <div id="combo-dup-summary"></div>
+                <h4 style="margin:10px 0 8px;color:var(--navy);">الطلبات المكررة في الشركتين (كل رقم طلب ملوّن بلون واحد — الإطار البرتقالي = دفعة مختلفة)</h4>
+                <div class="table-wrap" style="margin-bottom:20px;">
+                  <table class="data-table" id="combo-dup-table">
+                    <thead></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <h4 style="margin:10px 0 8px;color:var(--danger);">فروقات السعر بين الحساب الدقيق وعمود <code>cost</code> في الشيت</h4>
+                <div class="table-wrap">
+                  <table class="data-table" id="combo-mismatch-table">
+                    <thead></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Subtab 4: Aliases & Pricing Guide -->
+              <div id="combo-subtab-aliases" class="subtab-panel">
+                <div class="combo-split-summary">
+                  <div class="combo-mini-card hb-card">
+                    <h4>تسعير هوية بيتك <span>بعد تاريخ القطع</span></h4>
+                    <table class="mini-stat-table">
+                      <thead><tr><th>البند</th><th>السعر (ر.س)</th></tr></thead>
+                      <tbody>
+                        <tr><td>عادي (فردي — أول قطعة بالدفعة)</td><td><strong>20</strong></td></tr>
+                        <tr><td>عادي (مكرر / إضافي بنفس الدفعة)</td><td><strong>10</strong></td></tr>
+                        <tr><td>إضاءة (فردي — عمود K بالمصنع أو P)</td><td><strong>25</strong></td></tr>
+                        <tr><td>إضاءة (مكرر / إضافي بنفس الدفعة)</td><td><strong>20</strong></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="combo-mini-card ms-card">
+                    <h4>تسعير منشر <span>بعد تاريخ القطع</span></h4>
+                    <table class="mini-stat-table">
+                      <thead><tr><th>البند</th><th>السعر (ر.س)</th></tr></thead>
+                      <tbody>
+                        <tr><td>الحديدي / المطور (أساسي — أول قطعة)</td><td><strong>30</strong></td></tr>
+                        <tr><td>الحديدي / المطور (مكرر / إضافي)</td><td><strong>20</strong></td></tr>
+                        <tr><td>الصندوق / الذكي (فردي أو مكرر)</td><td><strong>20</strong></td></tr>
+                        <tr><td>أي طلب قبل أو في تاريخ القطع</td><td><strong>20</strong></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="card" style="margin-top:14px;background:#F8FAFC;">
+                  <h4 style="margin:0 0 8px;color:var(--navy);">أسماء متشابهة مُكتشفة بين الشركتين (اختاري دمجها إن كانا نفس الشخص)</h4>
+                  <div id="combo-suggested-aliases"></div>
+
+                  <hr style="margin:16px 0;border:none;border-top:1px solid var(--border);">
+                  <h4 style="margin:0 0 8px;color:var(--navy);">إضافة قاعدة دمج يدوية (تُحفظ في متصفحك)</h4>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+                    <input type="text" id="combo-alias-from" placeholder="الاسم البديل (مثلاً: عمرو الزبيدي)" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;min-width:210px;">
+                    <span>← يُدمج تحت ←</span>
+                    <input type="text" id="combo-alias-to" placeholder="الاسم الموحّد (مثلاً: عمر الزبيدي)" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;min-width:210px;">
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-combo-add-alias">إضافة الربط</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-combo-clear-aliases">مسح كل القواعد</button>
+                  </div>
+                  <div id="combo-current-aliases"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- ===================== VIEW: SETTINGS & BRIDGE ===================== -->
         <section id="view-settings" class="view-panel">
           <div class="card">
@@ -1418,6 +1670,7 @@
   <script defer src="js/manshar-accounts.js"></script>
   <script defer src="js/manshar-finance.js"></script>
   <script defer src="js/module-daily-rate.js"></script>
+  <script defer src="js/module-combo-accounts.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>

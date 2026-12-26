@@ -21,6 +21,7 @@ HB.VIEW_TITLES = {
   'manshar-finance': 'منشر — المراجعة المالية (الخصومات)',
   'manshar-daily-rate': 'منشر — معدل التركيب اليومي لكل مندوب',
   'manshar-documents': 'منشر — إصدار المستندات الرسمية (debits)',
+  'combo-accounts': 'الحسابات المجمّعة (هوية بيتك + منشر)',
   settings: 'الإعدادات وربط Google Sheets'
 };
 
@@ -115,7 +116,7 @@ HB.navigate = function (viewId) {
   if (viewId.startsWith('manshar-')) {
     try { localStorage.setItem(HB.STORE_KEY, 'manshar'); } catch (e) { /* ignore */ }
     HB.applyStoreUI('manshar');
-  } else if (viewId !== 'settings') {
+  } else if (viewId !== 'settings' && viewId !== 'combo-accounts') {
     try { localStorage.setItem(HB.STORE_KEY, 'hawiya'); } catch (e) { /* ignore */ }
     HB.applyStoreUI('hawiya');
   }
@@ -140,7 +141,7 @@ HB.navigate = function (viewId) {
     if (activeBtn) HB.loadDocumentFrame('ms-doc-frame', activeBtn.dataset.docSrc);
   }
 
-  if (viewId === 'sorting' || viewId === 'accounts' || viewId === 'quality' || viewId === 'daily-rate' || viewId === 'manshar-sorting' || viewId === 'manshar-accounts' || viewId === 'manshar-finance' || viewId === 'manshar-daily-rate') {
+  if (viewId === 'sorting' || viewId === 'accounts' || viewId === 'quality' || viewId === 'daily-rate' || viewId === 'manshar-sorting' || viewId === 'manshar-accounts' || viewId === 'manshar-finance' || viewId === 'manshar-daily-rate' || viewId === 'combo-accounts') {
     HB.syncAllLiveTabs(false);
   }
   if (viewId === 'manshar-orders' && HB.MansharOrders && !HB.MansharOrders.state.pendingUploadRows.length) {
@@ -283,6 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
   HB.MansharAccounts.init();
   HB.MansharFinance.init();
   HB.DailyRateManshar.init();
+  HB.ComboAccounts.init();
 
   // Route from URL hash or last active store
   const hash = (location.hash || '').replace('#', '');
